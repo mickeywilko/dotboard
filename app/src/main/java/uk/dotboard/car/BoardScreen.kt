@@ -7,7 +7,6 @@ import android.net.NetworkCapabilities
 import androidx.car.app.CarContext
 import androidx.car.app.CarToast
 import androidx.car.app.Screen
-import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.model.Action
 import androidx.car.app.model.ActionStrip
 import androidx.car.app.model.CarIcon
@@ -17,7 +16,6 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
-import androidx.car.app.versioning.CarAppApiLevels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -148,7 +146,7 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
                 if (board.trains.size > 2) builder.addText(DepartureFormatter.summaryParts(board.trains.drop(2), countdownAt).toCarText())
             }
         }
-        builder.setOnClickListener { screenManager.push(StationDetailScreen(carContext, row, countdownAt)) }
+        builder.setOnClickListener { screenManager.push(StationDetailScreen(carContext, row, showCountdown)) }
         return builder.build()
     }
 
@@ -185,13 +183,7 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
         CarIcon.Builder(IconCompat.createWithResource(carContext, res)).build()
 
     /** The host's limit on list rows; favourites are first, so they survive truncation. */
-    private fun maxRows(): Int =
-        if (carContext.carAppApiLevel >= CarAppApiLevels.LEVEL_2) {
-            carContext.getCarService(ConstraintManager::class.java)
-                .getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)
-        } else {
-            DEFAULT_ROW_LIMIT
-        }
+    private fun maxRows(): Int = carContext.listRowLimit()
 
     private fun isOnline(): Boolean {
         val cm = carContext.getSystemService(ConnectivityManager::class.java) ?: return true
@@ -210,6 +202,5 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
         const val AUTO_REFRESH_MILLIS = 60_000L
         private val HH_MM: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
         const val LOCATION_TIMEOUT_MILLIS = 15_000L
-        const val DEFAULT_ROW_LIMIT = 6
     }
 }

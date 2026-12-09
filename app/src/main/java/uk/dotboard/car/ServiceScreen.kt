@@ -4,13 +4,11 @@ package uk.dotboard.car
 
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
-import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.model.Action
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
-import androidx.car.app.versioning.CarAppApiLevels
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -99,11 +97,5 @@ class ServiceScreen(
             .build()
     }
 
-    private fun rowLimit(): Int =
-        if (carContext.carAppApiLevel >= CarAppApiLevels.LEVEL_2) {
-            carContext.getCarService(ConstraintManager::class.java)
-                .getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)
-        } else {
-            6
-        }.coerceAtLeast(3)
+    private fun rowLimit(): Int = carContext.listRowLimit().coerceAtLeast(3)
 }
