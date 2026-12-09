@@ -59,6 +59,25 @@ class StationRepositoryTest {
     }
 
     @Test
+    fun `search ranks exact CRS, then name prefix, then word prefix, then substring`() = runTest {
+        val repo = StationRepository({ sampleCsv.byteInputStream() }, StandardTestDispatcher(testScheduler))
+        assertEquals(listOf("HOV"), repo.search("hov").map { it.crs })
+        // "Brighton" (name prefix) before "London Road (Brighton)" (word prefix)
+        assertEquals(listOf("BTN", "LRB"), repo.search("brig").map { it.crs })
+        assertEquals(listOf("KGX", "LRB"), repo.search("london").map { it.crs })
+        assertEquals(listOf("KGX"), repo.search("ings cr").map { it.crs })
+        assertTrue(repo.search("   ").isEmpty())
+        assertEquals(1, repo.search("o", limit = 1).size)
+    }
+
+    @Test
+    fun `search on bundled csv ignores apostrophes and finds by CRS`() = runTest {
+        val repo = StationRepository({ File("src/main/assets/stations.csv").inputStream() }, StandardTestDispatcher(testScheduler))
+        assertEquals("KGX", repo.search("king's cross").first().crs)
+        assertEquals("Brighton", repo.search("BTN").first().name)
+    }
+
+    @Test
     fun `bundled stations csv gives expected nearest stations`() = runTest {
         // Unit tests run with the module directory (app/) as working dir.
         val csv = File("src/main/assets/stations.csv")

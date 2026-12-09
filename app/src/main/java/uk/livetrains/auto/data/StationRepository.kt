@@ -44,8 +44,36 @@ class StationRepository(
             .map { it.first }
     }
 
+    /**
+     * Stations matching [query] by CRS or name, best matches first:
+     * exact CRS, then name prefix, then word prefix, then anywhere in the name.
+     * Apostrophes and full stops are ignored ("kings cross" finds "King's Cross").
+     */
+    suspend fun search(query: String, limit: Int = 20): List<Station> {
+        val q = normalise(query)
+        if (q.isEmpty()) return emptyList()
+        return all()
+            .mapNotNull { station ->
+                val name = normalise(station.name)
+                val rank = when {
+                    station.crs.equals(query.trim(), ignoreCase = true) -> 0
+                    name.startsWith(q) -> 1
+                    name.split(' ', '(', '-', '/').any { it.startsWith(q) } -> 2
+                    name.contains(q) -> 3
+                    else -> return@mapNotNull null
+                }
+                rank to station
+            }
+            .sortedWith(compareBy({ it.first }, { it.second.name }))
+            .take(limit)
+            .map { it.second }
+    }
+
     companion object {
         const val ASSET_NAME = "stations.csv"
+
+        private val IGNORED = Regex("['’.]")
+        private fun normalise(s: String) = IGNORED.replace(s.trim().lowercase(), "")
 
         fun fromAssets(context: Context): StationRepository {
             val assets = context.applicationContext.assets

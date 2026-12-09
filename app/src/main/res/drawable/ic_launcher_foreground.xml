@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="30" android:translateY="28">
+        <!-- body -->
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M8,0h32a8,8 0,0 1,8 8v30a8,8 0,0 1,-8 8h-32a8,8 0,0 1,-8 -8v-30a8,8 0,0 1,8 -8z" />
+        <!-- windscreen -->
+        <path android:fillColor="#1B4D8C"
+            android:pathData="M8,6h32a2,2 0,0 1,2 2v12a2,2 0,0 1,-2 2h-32a2,2 0,0 1,-2 -2v-12a2,2 0,0 1,2 -2z" />
+        <!-- lights -->
+        <path android:fillColor="#FFC629" android:pathData="M12,34m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+        <path android:fillColor="#FFC629" android:pathData="M36,34m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+        <!-- wheels / rails -->
+        <path android:fillColor="#FFFFFF" android:pathData="M6,46l-6,8h6l6,-8z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M42,46l6,8h-6l-6,-8z" />
+    </group>
+</vector>
