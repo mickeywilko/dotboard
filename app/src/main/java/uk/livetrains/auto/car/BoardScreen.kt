@@ -10,6 +10,9 @@ import androidx.car.app.Screen
 import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.model.Action
 import androidx.car.app.model.ActionStrip
+import androidx.car.app.model.CarIcon
+import androidx.core.graphics.drawable.IconCompat
+import uk.livetrains.auto.R
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
@@ -149,10 +152,11 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
         return builder.build()
     }
 
+    // Hosts allow at most one titled action in an action strip, so both actions are icon-only.
     private fun actionStrip(): ActionStrip = ActionStrip.Builder()
         .addAction(
             Action.Builder()
-                .setTitle(if (showFavourites) DepartureFormatter.FAVOURITE_MARK else "☆")
+                .setIcon(icon(if (showFavourites) R.drawable.ic_star else R.drawable.ic_star_outline))
                 .setOnClickListener {
                     lifecycleScope.launch {
                         val shown = app.settings.toggleShowFavourites()
@@ -163,7 +167,7 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
         )
         .addAction(
             Action.Builder()
-                .setTitle("Refresh")
+                .setIcon(icon(R.drawable.ic_refresh))
                 .setOnClickListener {
                     lifecycleScope.launch {
                         app.departures.invalidate()
@@ -173,6 +177,9 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
                 .build(),
         )
         .build()
+
+    private fun icon(res: Int): CarIcon =
+        CarIcon.Builder(IconCompat.createWithResource(carContext, res)).build()
 
     /** The host's limit on list rows; favourites are first, so they survive truncation. */
     private fun maxRows(): Int =
