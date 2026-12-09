@@ -14,12 +14,35 @@ object DepartureFormatter {
     /** "14:02 Victoria P3 · 14:10 Lewes +3 · 14:15 Lon Bridge ✕" */
     fun summary(trains: List<Train>): String = trains.joinToString(" · ", transform = ::short)
 
+    /** How a piece of text should be coloured, like a station board: times amber, problems red. */
+    enum class Tone { Plain, Time, Good, Bad }
+
     /** One train, condensed: time, short destination, platform, then status if not on time. */
-    fun short(train: Train): String = buildString {
-        append(train.scheduled)
-        append(' ').append(shortDestination(train))
-        if (!isCancelled(train)) train.platform?.let { append(" P").append(it) }
-        shortStatus(train)?.let { append(' ').append(it) }
+    fun short(train: Train): String = shortParts(train).joinToString("") { it.first }
+
+    /** [short], split into coloured pieces. */
+    fun shortParts(train: Train): List<Pair<String, Tone>> = buildList {
+        add(train.scheduled to Tone.Time)
+        add(" " + shortDestination(train) to Tone.Plain)
+        if (!isCancelled(train)) train.platform?.let { add(" P$it" to Tone.Plain) }
+        shortStatus(train)?.let { add(" " to Tone.Plain); add(it to Tone.Bad) }
+    }
+
+    /** [summary], split into coloured pieces. */
+    fun summaryParts(trains: List<Train>): List<Pair<String, Tone>> =
+        trains.flatMapIndexed { i, t -> (if (i > 0) listOf(" · " to Tone.Plain) else emptyList()) + shortParts(t) }
+
+    /** Colour for [longStatus]: green on time, red when cancelled or late. */
+    fun statusTone(train: Train): Tone {
+        if (isCancelled(train)) return Tone.Bad
+        val expected = train.expected.trim()
+        val delay = delayMinutes(train.scheduled, expected)
+        return when {
+            expected.equals("On time", ignoreCase = true) -> Tone.Good
+            delay != null -> if (delay > 0) Tone.Bad else Tone.Good
+            expected.isEmpty() -> Tone.Plain
+            else -> Tone.Bad
+        }
     }
 
     /** "✕", "+3", "Delayed", or null when on time. */

@@ -74,4 +74,21 @@ class DepartureFormatterTest {
         assertEquals("1.2 mi", DepartureFormatter.distance(1_931.0))
         assertEquals("12 mi", DepartureFormatter.distance(19_312.0))
     }
+
+    @Test
+    fun `coloured pieces join back to the summary, times amber and problems red`() {
+        val trains = listOf(train("14:02"), train("14:10", "14:13", "Lewes", null), train("14:15", "Cancelled", cancelled = true))
+        val parts = DepartureFormatter.summaryParts(trains)
+        assertEquals(DepartureFormatter.summary(trains), parts.joinToString("") { it.first })
+        assertEquals(listOf("14:02", "14:10", "14:15"), parts.filter { it.second == DepartureFormatter.Tone.Time }.map { it.first })
+        assertEquals(listOf("+3", "✕"), parts.filter { it.second == DepartureFormatter.Tone.Bad }.map { it.first })
+    }
+
+    @Test
+    fun `status tone`() {
+        assertEquals(DepartureFormatter.Tone.Good, DepartureFormatter.statusTone(train(etd = "On time")))
+        assertEquals(DepartureFormatter.Tone.Bad, DepartureFormatter.statusTone(train(etd = "14:05")))
+        assertEquals(DepartureFormatter.Tone.Bad, DepartureFormatter.statusTone(train(etd = "Delayed")))
+        assertEquals(DepartureFormatter.Tone.Bad, DepartureFormatter.statusTone(train(etd = "Cancelled", cancelled = true)))
+    }
 }

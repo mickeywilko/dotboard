@@ -1,4 +1,4 @@
-# UK Live Trains for Android Auto
+# Dotboard: UK live trains for Android Auto
 
 Live departures from nearby UK rail stations on your car screen.
 
@@ -82,7 +82,7 @@ The APK is written to `app\build\outputs\apk\debug\app-debug.apk`.
    adb install -r app\build\outputs\apk\debug\app-debug.apk
    ```
    (`adb` is in `<sdk>\platform-tools`.)
-4. **Set up the app:** open **UK Live Trains** on the phone, allow location, and add any favourite stations.
+4. **Set up the app:** open **Dotboard** on the phone, allow location, and add any favourite stations.
 
 ### Let Android Auto show the app
 
@@ -91,7 +91,7 @@ Android Auto hides sideloaded apps until you allow unknown sources:
 1. Open **Android Auto** settings on the phone. On some phones it's under Settings → Connected devices → Android Auto.
 2. Scroll to the bottom and **tap the Version number 10 times**. Accept the prompt to turn on developer mode.
 3. Open **⋮ → Developer settings** and turn on **Unknown sources**.
-4. Connect to the car. **UK Live Trains** appears in the app launcher.
+4. Connect to the car. **Dotboard** appears in the app launcher.
 
 ---
 
@@ -110,7 +110,7 @@ The DHU shows the car screen in a window on your PC, driven by your phone.
    & "<sdk>\extras\google\auto\desktop-head-unit.exe"
    ```
    Keep its console window open, because the DHU exits when its input closes.
-4. Open **UK Live Trains** from the DHU's launcher. Click in the window to tap.
+4. Open **Dotboard** from the DHU's launcher. Click in the window to tap.
 
 Useful DHU console commands:
 - `day` / `night`

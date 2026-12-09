@@ -56,6 +56,7 @@ fun MainScreen(
     hasLocationPermission: Boolean,
     onPermissionResult: () -> Unit,
     onAbout: () -> Unit,
+    bottomBar: @Composable () -> Unit = {},
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
@@ -65,10 +66,11 @@ fun MainScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("UK Live Trains") },
+                title = { Text("Stations") },
                 actions = { TextButton(onClick = onAbout) { Text("About") } },
             )
         },
+        bottomBar = bottomBar,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),

@@ -91,7 +91,11 @@ class ServiceScreen(
         }
         return Row.Builder()
             .setTitle("${cp.scheduled}  ${cp.name}")
-            .apply { if (status.isNotEmpty()) addText(status) }
+            .apply {
+                if (status.isNotEmpty()) {
+                    addText(toned(status, if (status == "On time") DepartureFormatter.Tone.Good else DepartureFormatter.Tone.Bad))
+                }
+            }
             .build()
     }
 

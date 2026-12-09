@@ -42,11 +42,11 @@ class StationDetailScreen(carContext: CarContext, private val row: DisplayBoard)
     }
 
     private fun trainRow(train: Train): Row {
-        val details = listOfNotNull(
-            DepartureFormatter.longStatus(train),
-            train.platform?.takeUnless { DepartureFormatter.isCancelled(train) }?.let { "Platform $it" },
-            train.operator.ifBlank { null },
-        ).joinToString(" · ")
+        val details = buildList {
+            add(DepartureFormatter.longStatus(train) to DepartureFormatter.statusTone(train))
+            train.platform?.takeUnless { DepartureFormatter.isCancelled(train) }?.let { add(" · Platform $it" to DepartureFormatter.Tone.Plain) }
+            train.operator.ifBlank { null }?.let { add(" · $it" to DepartureFormatter.Tone.Plain) }
+        }.toCarText()
         val reason = train.cancelReason ?: train.delayReason ?: train.via
 
         return Row.Builder()

@@ -14,7 +14,7 @@ internal sealed interface BoardState {
         const val TITLE_FINDING_LOCATION = "Favourites (finding location…)"
 
         const val MSG_LOCATION_OFF =
-            "Location is off. Open UK Live Trains on your phone and allow location, or add favourite stations there."
+            "Location is off. Open Dotboard on your phone and allow location, or add favourite stations there."
         const val MSG_WAITING_FOR_LOCATION =
             "Waiting for your location. Check that location is turned on for your phone."
         const val MSG_NO_STATIONS = "No stations found."

@@ -133,12 +133,12 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
         val builder = Row.Builder().setTitle(title)
         val board = row.board
         when {
-            board == null -> builder.addText("Unavailable")
+            board == null -> builder.addText(toned("Unavailable", DepartureFormatter.Tone.Bad))
             board.trains.isEmpty() -> builder.addText("No departures in the next 2 hours")
             else -> {
                 // Two text lines: first two trains, then the third.
-                builder.addText(DepartureFormatter.summary(board.trains.take(2)))
-                if (board.trains.size > 2) builder.addText(DepartureFormatter.summary(board.trains.drop(2)))
+                builder.addText(DepartureFormatter.summaryParts(board.trains.take(2)).toCarText())
+                if (board.trains.size > 2) builder.addText(DepartureFormatter.summaryParts(board.trains.drop(2)).toCarText())
             }
         }
         builder.setOnClickListener { screenManager.push(StationDetailScreen(carContext, row)) }
