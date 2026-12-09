@@ -13,6 +13,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,8 +48,6 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 private val HH_MM = DateTimeFormatter.ofPattern("HH:mm")
-private const val SHOW_TIME_MILLIS = 5_000L
-private const val SHOW_COUNTDOWN_MILLIS = 7_000L
 
 /** Live station signs in the style of UK dot-matrix departure boards. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,16 +58,16 @@ fun BoardsScreen(
     bottomBar: @Composable () -> Unit,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
-    // Like station boards, alternate the time column: departure time for 5 s, then minutes to go for 7 s.
-    var countdownAt by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            countdownAt = null
-            delay(SHOW_TIME_MILLIS)
-            countdownAt = LocalTime.now().format(HH_MM)
-            delay(SHOW_COUNTDOWN_MILLIS)
+    // The clock button switches the time column between departure times and minutes to go.
+    var showCountdown by rememberSaveable { mutableStateOf(false) }
+    var now by remember { mutableStateOf(LocalTime.now().format(HH_MM)) }
+    LaunchedEffect(showCountdown) {
+        while (showCountdown) {
+            now = LocalTime.now().format(HH_MM)
+            delay(60_000L - System.currentTimeMillis() % 60_000L) // tick on the minute
         }
     }
+    val countdownAt = if (showCountdown) now else null
     Scaffold(
         containerColor = Color.Black,
         topBar = {
@@ -78,6 +79,20 @@ fun BoardsScreen(
                     actionIconContentColor = BoardColors.Amber,
                 ),
                 actions = {
+                    IconToggleButton(
+                        checked = showCountdown,
+                        onCheckedChange = { showCountdown = it },
+                        colors = IconButtonDefaults.iconToggleButtonColors(
+                            contentColor = BoardColors.Amber,
+                            checkedContentColor = Color.Black,
+                            checkedContainerColor = BoardColors.Amber,
+                        ),
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.ic_clock),
+                            contentDescription = if (showCountdown) "Show departure times" else "Show minutes to go",
+                        )
+                    }
                     IconButton(onClick = vm::refresh) { Icon(painterResource(R.drawable.ic_refresh), contentDescription = "Refresh") }
                     TextButton(onClick = onAbout) { Text("About", color = BoardColors.Amber) }
                 },
