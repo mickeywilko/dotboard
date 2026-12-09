@@ -19,7 +19,7 @@ internal sealed interface BoardState {
             "Waiting for your location. Check that location is turned on for your phone."
         const val MSG_NO_STATIONS = "No stations found."
         const val MSG_OFFLINE = "No network connection. Departures will update when you're back online."
-        const val MSG_UNAVAILABLE = "Departures are unavailable right now. Try Refresh."
+        const val MSG_UNAVAILABLE = "Departures are unavailable right now. Trying again every minute."
 
         /**
          * Before fetching: with location permission but no fix yet, and no favourites to show,

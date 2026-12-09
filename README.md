@@ -153,7 +153,8 @@ scripts/
 
 ### Car behaviour
 
-- **Refresh:** every 60 s, when you move more than 500 m, and from the ↻ button. Refreshing only runs while the board is on screen.
+- **Refresh:** every 60 s and when you move more than 500 m, only while the board is on screen. The phone Boards tab also has a ↻ button.
+- **Car buttons:** ★ shows or hides favourites; the clock switches between departure times and minutes to go (also on the phone, and saved). Android Auto allows only two header buttons here.
 - **Templates:** every state uses `ListTemplate`, and updates use `invalidate()`, so refreshes don't use up Android Auto's limit on screen changes.
 - **Row limit:** rows are limited to the car's list limit (`ConstraintManager`). Favourites come first, so they're kept.
 - **Failures:** a station that fails to load shows **Unavailable** without affecting the others.

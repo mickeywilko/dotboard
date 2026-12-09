@@ -54,7 +54,6 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
     private var state: BoardState = BoardState.Loading
     private var showFavourites = true
     private var showCountdown = false
-    private val manualRefresh = MutableStateFlow(0)
     private val locationTimedOut = MutableStateFlow(false)
 
     init {
@@ -79,8 +78,8 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
                 }
 
                 combine(
-                    app.settings.settings, locations, ticker(AUTO_REFRESH_MILLIS), manualRefresh, locationTimedOut,
-                ) { s, loc, _, _, timedOut -> Triple(s, loc, timedOut) }
+                    app.settings.settings, locations, ticker(AUTO_REFRESH_MILLIS), locationTimedOut,
+                ) { s, loc, _, timedOut -> Triple(s, loc, timedOut) }
                     .collectLatest { (settings, location, timedOut) -> load(settings, location, permitted, timedOut) }
             }
         }
@@ -167,12 +166,15 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
                 .build(),
         )
         .addAction(
+            // Android Auto allows two header buttons; this took the place of refresh, as the board
+            // already refreshes every minute and when you move.
             Action.Builder()
-                .setIcon(icon(R.drawable.ic_refresh))
+                .setIcon(icon(if (showCountdown) R.drawable.ic_clock_filled else R.drawable.ic_clock))
                 .setOnClickListener {
                     lifecycleScope.launch {
-                        app.departures.invalidate()
-                        manualRefresh.value++
+                        val on = !app.settings.current().showCountdown
+                        app.settings.setShowCountdown(on)
+                        CarToast.makeText(carContext, if (on) "Showing minutes to go" else "Showing departure times", CarToast.LENGTH_SHORT).show()
                     }
                 }
                 .build(),

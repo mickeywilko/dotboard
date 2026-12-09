@@ -28,7 +28,7 @@ class StationDetailScreen(
         val board = row.board
 
         when {
-            board == null -> list.setNoItemsMessage("Departures are unavailable for ${station.name}. Go back and tap Refresh.")
+            board == null -> list.setNoItemsMessage("Departures are unavailable for ${station.name} right now. The board tries again every minute.")
             board.trains.isEmpty() -> list.setNoItemsMessage("No departures from ${station.name} in the next 2 hours.")
             else -> {
                 board.trains.forEach { list.addItem(trainRow(it)) }
