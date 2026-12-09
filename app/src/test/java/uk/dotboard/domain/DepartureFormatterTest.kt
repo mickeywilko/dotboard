@@ -91,4 +91,13 @@ class DepartureFormatterTest {
         assertEquals(DepartureFormatter.Tone.Bad, DepartureFormatter.statusTone(train(etd = "Delayed")))
         assertEquals(DepartureFormatter.Tone.Bad, DepartureFormatter.statusTone(train(etd = "Cancelled", cancelled = true)))
     }
+
+    @Test
+    fun `summary can show minutes to go`() {
+        val trains = listOf(train("14:02"), train("14:10", "14:13", "Lewes", null), train("14:15", "Cancelled", cancelled = true))
+        assertEquals(
+            "2 min Victoria P3 · 13 min Lewes +3 · 14:15 Victoria ✕",
+            DepartureFormatter.summaryParts(trains, countdownAt = "14:00").joinToString("") { it.first },
+        )
+    }
 }

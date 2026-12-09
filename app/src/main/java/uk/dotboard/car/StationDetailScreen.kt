@@ -14,7 +14,12 @@ import uk.dotboard.domain.DepartureFormatter
 import uk.dotboard.domain.DisplayBoard
 
 /** The departures from one station in full. Tap a train for its calling points. */
-class StationDetailScreen(carContext: CarContext, private val row: DisplayBoard) : Screen(carContext) {
+class StationDetailScreen(
+    carContext: CarContext,
+    private val row: DisplayBoard,
+    /** "HH:MM" now when titles show minutes to go; see [DepartureFormatter.timeText]. */
+    private val countdownAt: String? = null,
+) : Screen(carContext) {
 
     override fun onGetTemplate(): Template {
         val station = row.station
@@ -58,7 +63,7 @@ class StationDetailScreen(carContext: CarContext, private val row: DisplayBoard)
         val reason = train.cancelReason ?: train.delayReason ?: train.via
 
         return Row.Builder()
-            .setTitle("${train.scheduled} ${train.destination}")
+            .setTitle("${DepartureFormatter.timeText(train, countdownAt)} ${train.destination}")
             .addText(details)
             .apply { reason?.let { addText(it) } }
             .setOnClickListener {

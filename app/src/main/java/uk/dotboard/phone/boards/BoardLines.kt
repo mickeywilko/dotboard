@@ -34,21 +34,8 @@ object BoardLines {
         }
     }
 
-    /**
-     * The time column: the departure time, or with [countdownAt] set, minutes until it leaves
-     * ("Due", "4 min"), using the expected time when the train is late. Cancelled trains and
-     * departures an hour or more away keep the clock time.
-     */
-    fun timeText(train: Train, countdownAt: String? = null): String {
-        if (countdownAt == null || DepartureFormatter.isCancelled(train)) return train.scheduled
-        val departs = train.expected.takeIf { DepartureFormatter.delayMinutes(train.scheduled, it) != null } ?: train.scheduled
-        val minutes = DepartureFormatter.delayMinutes(countdownAt, departs) ?: return train.scheduled
-        return when {
-            minutes <= 0 -> "Due"
-            minutes < 60 -> "$minutes min"
-            else -> train.scheduled
-        }
-    }
+    /** The time column; see [DepartureFormatter.timeText]. */
+    fun timeText(train: Train, countdownAt: String? = null): String = DepartureFormatter.timeText(train, countdownAt)
 
     /** One departure line. [countdownAt] ("HH:MM", now) switches the time column to minutes to go. */
     fun train(train: Train, countdownAt: String? = null): List<DotText> {

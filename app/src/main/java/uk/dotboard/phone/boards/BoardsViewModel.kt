@@ -46,6 +46,14 @@ class BoardsViewModel(private val app: AppContainer) : ViewModel() {
 
     fun onPermissionChanged(granted: Boolean) { permitted.value = granted }
 
+    /** Minutes to go instead of departure times; saved, and followed by the car board too. */
+    val showCountdown: StateFlow<Boolean> = app.settings.settings.map { it.showCountdown }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setShowCountdown(show: Boolean) {
+        viewModelScope.launch { app.settings.setShowCountdown(show) }
+    }
+
     fun refresh() {
         viewModelScope.launch {
             app.departures.invalidate()

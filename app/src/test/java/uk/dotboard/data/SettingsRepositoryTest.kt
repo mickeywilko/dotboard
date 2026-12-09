@@ -31,7 +31,7 @@ class SettingsRepositoryTest {
 
     @Test
     fun `defaults are no favourites and favourites shown`() = runTest {
-        assertEquals(Settings(favourites = emptySet(), showFavourites = true), repo.current())
+        assertEquals(Settings(favourites = emptySet(), showFavourites = true, showCountdown = false), repo.current())
     }
 
     @Test
@@ -55,5 +55,14 @@ class SettingsRepositoryTest {
         assertTrue(repo.toggleShowFavourites())
         repo.setShowFavourites(false)
         assertFalse(repo.current().showFavourites)
+    }
+
+    @Test
+    fun `countdown setting is saved independently`() = runTest {
+        repo.setShowCountdown(true)
+        assertTrue(repo.current().showCountdown)
+        assertTrue(repo.current().showFavourites)
+        repo.setShowCountdown(false)
+        assertFalse(repo.current().showCountdown)
     }
 }

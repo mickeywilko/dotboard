@@ -38,6 +38,8 @@ import uk.dotboard.data.Settings
 import uk.dotboard.domain.DepartureFormatter
 import uk.dotboard.domain.DisplayBoard
 import uk.dotboard.domain.LatLon
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 /**
  * Main car screen: one row per station (favourites first, then nearest).
@@ -51,6 +53,7 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
     private val app = carContext.appContainer
     private var state: BoardState = BoardState.Loading
     private var showFavourites = true
+    private var showCountdown = false
     private val manualRefresh = MutableStateFlow(0)
     private val locationTimedOut = MutableStateFlow(false)
 
@@ -85,6 +88,7 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
 
     private suspend fun load(settings: Settings, location: LatLon?, permitted: Boolean, locationTimedOut: Boolean) {
         showFavourites = settings.showFavourites
+        showCountdown = settings.showCountdown
         val favouritesShown = settings.showFavourites && settings.favourites.isNotEmpty()
         BoardState.beforeBuild(permitted, location != null, favouritesShown, locationTimedOut)?.let {
             update(it)
@@ -124,7 +128,11 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
         return builder.build()
     }
 
+    /** "HH:MM" now when minutes to go are on (the phone's clock setting), else null. */
+    private fun countdownAt(): String? = if (showCountdown) LocalTime.now().format(HH_MM) else null
+
     private fun stationRow(row: DisplayBoard): Row {
+        val countdownAt = countdownAt()
         val title = buildString {
             append(row.station.name)
             if (row.isFavourite) append(' ').append(DepartureFormatter.FAVOURITE_MARK)
@@ -137,11 +145,11 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
             board.trains.isEmpty() -> builder.addText("No departures in the next 2 hours")
             else -> {
                 // Two text lines: first two trains, then the third.
-                builder.addText(DepartureFormatter.summaryParts(board.trains.take(2)).toCarText())
-                if (board.trains.size > 2) builder.addText(DepartureFormatter.summaryParts(board.trains.drop(2)).toCarText())
+                builder.addText(DepartureFormatter.summaryParts(board.trains.take(2), countdownAt).toCarText())
+                if (board.trains.size > 2) builder.addText(DepartureFormatter.summaryParts(board.trains.drop(2), countdownAt).toCarText())
             }
         }
-        builder.setOnClickListener { screenManager.push(StationDetailScreen(carContext, row)) }
+        builder.setOnClickListener { screenManager.push(StationDetailScreen(carContext, row, countdownAt)) }
         return builder.build()
     }
 
@@ -198,6 +206,7 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
 
     private companion object {
         const val AUTO_REFRESH_MILLIS = 60_000L
+        private val HH_MM: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
         const val LOCATION_TIMEOUT_MILLIS = 15_000L
         const val DEFAULT_ROW_LIMIT = 6
     }

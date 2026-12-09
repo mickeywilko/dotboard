@@ -17,6 +17,8 @@ data class Settings(
     val favourites: Set<String> = emptySet(),
     /** When false, favourites are hidden from the boards but not deleted. */
     val showFavourites: Boolean = true,
+    /** Show minutes to go ("Due", "4 min") instead of departure times, on the phone and in the car. */
+    val showCountdown: Boolean = false,
 )
 
 /** User settings, shared by the phone UI and the car screens (same process, same DataStore). */
@@ -27,6 +29,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             Settings(
                 favourites = prefs[FAVOURITES].orEmpty(),
                 showFavourites = prefs[SHOW_FAVOURITES] ?: true,
+                showCountdown = prefs[SHOW_COUNTDOWN] ?: false,
             )
         }
         .distinctUntilChanged()
@@ -45,6 +48,10 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         store.edit { it[SHOW_FAVOURITES] = show }
     }
 
+    suspend fun setShowCountdown(show: Boolean) {
+        store.edit { it[SHOW_COUNTDOWN] = show }
+    }
+
     /** Flips [Settings.showFavourites] atomically and returns the new value. */
     suspend fun toggleShowFavourites(): Boolean {
         var now = true
@@ -58,6 +65,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
     companion object {
         private val FAVOURITES = stringSetPreferencesKey("favourites")
         private val SHOW_FAVOURITES = booleanPreferencesKey("show_favourites")
+        private val SHOW_COUNTDOWN = booleanPreferencesKey("show_countdown")
 
         fun create(context: Context) = SettingsRepository(context.applicationContext.settingsDataStore)
     }

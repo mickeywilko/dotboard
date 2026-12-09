@@ -25,7 +25,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,7 +58,7 @@ fun BoardsScreen(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     // The clock button switches the time column between departure times and minutes to go.
-    var showCountdown by rememberSaveable { mutableStateOf(false) }
+    val showCountdown by vm.showCountdown.collectAsStateWithLifecycle()
     var now by remember { mutableStateOf(LocalTime.now().format(HH_MM)) }
     LaunchedEffect(showCountdown) {
         while (showCountdown) {
@@ -81,7 +80,7 @@ fun BoardsScreen(
                 actions = {
                     IconToggleButton(
                         checked = showCountdown,
-                        onCheckedChange = { showCountdown = it },
+                        onCheckedChange = vm::setShowCountdown,
                         colors = IconButtonDefaults.iconToggleButtonColors(
                             contentColor = BoardColors.Amber,
                             checkedContentColor = Color.Black,

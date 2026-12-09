@@ -20,17 +20,33 @@ object DepartureFormatter {
     /** One train, condensed: time, short destination, platform, then status if not on time. */
     fun short(train: Train): String = shortParts(train).joinToString("") { it.first }
 
-    /** [short], split into coloured pieces. */
-    fun shortParts(train: Train): List<Pair<String, Tone>> = buildList {
-        add(train.scheduled to Tone.Time)
+    /**
+     * The departure time, or with [countdownAt] ("HH:MM", now) set, minutes until it leaves
+     * ("Due", "4 min"), using the expected time when the train is late. Cancelled trains and
+     * departures an hour or more away keep the clock time.
+     */
+    fun timeText(train: Train, countdownAt: String? = null): String {
+        if (countdownAt == null || isCancelled(train)) return train.scheduled
+        val departs = train.expected.takeIf { delayMinutes(train.scheduled, it) != null } ?: train.scheduled
+        val minutes = delayMinutes(countdownAt, departs) ?: return train.scheduled
+        return when {
+            minutes <= 0 -> "Due"
+            minutes < 60 -> "$minutes min"
+            else -> train.scheduled
+        }
+    }
+
+    /** [short], split into coloured pieces. [countdownAt]: see [timeText]. */
+    fun shortParts(train: Train, countdownAt: String? = null): List<Pair<String, Tone>> = buildList {
+        add(timeText(train, countdownAt) to Tone.Time)
         add(" " + shortDestination(train) to Tone.Plain)
         if (!isCancelled(train)) train.platform?.let { add(" P$it" to Tone.Plain) }
         shortStatus(train)?.let { add(" " to Tone.Plain); add(it to Tone.Bad) }
     }
 
     /** [summary], split into coloured pieces. */
-    fun summaryParts(trains: List<Train>): List<Pair<String, Tone>> =
-        trains.flatMapIndexed { i, t -> (if (i > 0) listOf(" · " to Tone.Plain) else emptyList()) + shortParts(t) }
+    fun summaryParts(trains: List<Train>, countdownAt: String? = null): List<Pair<String, Tone>> =
+        trains.flatMapIndexed { i, t -> (if (i > 0) listOf(" · " to Tone.Plain) else emptyList()) + shortParts(t, countdownAt) }
 
     /** Colour for [longStatus]: green on time, red when cancelled or late. */
     fun statusTone(train: Train): Tone {
