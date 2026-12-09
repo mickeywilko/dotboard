@@ -12,5 +12,10 @@ rdm.departures.key=
 rdm.service.url=https://api1.raildata.org.uk/1010-service-details1_2/LDBWS/api/20220120
 rdm.service.key=
 
+## Dotboard proxy (proxy/ Cloudflare Worker). With a url set, the app uses the proxy and the
+## RDM keys above are NOT built into the APK. Leave blank for personal builds that call RDM directly.
+dotboard.proxy.url=
+dotboard.proxy.token=
+
 ## Optional: API key header name (default x-apikey; used by scripts/test_api.py)
 # rdm.header=x-apikey

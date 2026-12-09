@@ -11,8 +11,18 @@ val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
-fun rdm(key: String): String =
-    "\"" + localProps.getProperty("rdm.$key", "").replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+fun quoted(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+fun prop(key: String): String = localProps.getProperty(key, "").trim()
+
+// With dotboard.proxy.url set, the app talks only to the Dotboard proxy (proxy/), sending the
+// proxy's app token; the RDM keys stay on the server and are not built into the APK at all.
+// Without it, the app calls RDM directly with your own keys (personal builds).
+val proxyUrl = prop("dotboard.proxy.url").trimEnd('/')
+val useProxy = proxyUrl.isNotEmpty()
+val departuresUrl = if (useProxy) "$proxyUrl/departures" else prop("rdm.departures.url")
+val departuresKey = if (useProxy) prop("dotboard.proxy.token") else prop("rdm.departures.key")
+val serviceUrl = if (useProxy) "$proxyUrl/service" else prop("rdm.service.url")
+val serviceKey = if (useProxy) prop("dotboard.proxy.token") else prop("rdm.service.key")
 
 android {
     namespace = "uk.dotboard"
@@ -28,10 +38,11 @@ android {
         versionCode = 1
         versionName = "0.1"
 
-        buildConfigField("String", "RDM_DEPARTURES_URL", rdm("departures.url"))
-        buildConfigField("String", "RDM_DEPARTURES_KEY", rdm("departures.key"))
-        buildConfigField("String", "RDM_SERVICE_URL", rdm("service.url"))
-        buildConfigField("String", "RDM_SERVICE_KEY", rdm("service.key"))
+        buildConfigField("String", "RDM_DEPARTURES_URL", quoted(departuresUrl))
+        buildConfigField("String", "RDM_DEPARTURES_KEY", quoted(departuresKey))
+        buildConfigField("String", "RDM_SERVICE_URL", quoted(serviceUrl))
+        buildConfigField("String", "RDM_SERVICE_KEY", quoted(serviceKey))
+        buildConfigField("boolean", "USES_PROXY", useProxy.toString())
     }
 
     buildFeatures {

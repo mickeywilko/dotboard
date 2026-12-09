@@ -147,9 +147,35 @@ app/src/main/assets/stations.csv   crs,name,lat,lon for ~2,600 GB stations
 scripts/
   test_api.py                API smoke test
   build_stations.py          Rebuilds stations.csv from NaPTAN
+  make_icon.py               Builds the launcher icon from art/dotboard-icon.png
+proxy/                       Cloudflare Worker that holds the RDM keys (see below)
 ```
 
-- **Swapping the data source:** UI and domain code only see `DepartureSource` and our own models. To use a backend proxy later, write a `ProxySource : DepartureSource` and change the one line in `AppContainer` (`DotboardApp.kt`).
+- **Data source:** UI and domain code only see `DepartureSource` and our own models. The proxy mirrors the RDM URLs, so the same `DarwinDirectSource` talks to either; the build picks which (see the next section).
+
+## Proxy server (for sharing the app)
+
+Builds you give to other people must not contain your RDM keys: anyone can extract them from an APK, and all use would count against your account. Instead, `proxy/` is a small Cloudflare Worker that holds the keys, and the app talks only to it.
+
+- **Endpoints:** `GET /departures/GetDepartureBoard/{CRS}?numRows=N` and `GET /service/GetServiceDetails/{id}`, the same shapes as RDM.
+- **Auth:** the app sends a shared token as `x-apikey`; the Worker swaps in the real RDM key. The token only deters casual use, since it's in the APK too.
+- **Caching:** boards 30 s, calling points 2 min, shared by all users, so RDM usage grows with stations looked at, not users.
+- **Limits:** valid station codes only, at most 10 rows, 120 requests a minute per client.
+- **Live:** `https://dotboard.dotboard-proxy.workers.dev`.
+
+**Build the app against the proxy:** in `local.properties` set `dotboard.proxy.url` to the Worker's address and `dotboard.proxy.token` to its `APP_TOKEN`. With the URL set, the build leaves the RDM keys out entirely. Leave it blank to call RDM directly with your own keys.
+
+**Work on the proxy** (needs Node.js):
+
+```powershell
+cd proxy
+npm install
+npm test                 # unit tests (vitest)
+npx wrangler dev         # runs locally on :8787; reads secrets from proxy/.dev.vars
+npx wrangler deploy      # publishes; sign in first with: npx wrangler login
+```
+
+`proxy/.dev.vars` (git-ignored) holds `DEPARTURES_KEY`, `SERVICE_KEY` and `APP_TOKEN`. Upload them to Cloudflare with `npx wrangler secret bulk .dev.vars`. To change the token, update it there and in `local.properties`, upload, and rebuild the app; older builds then stop working.
 
 ### Car behaviour
 
@@ -190,7 +216,10 @@ The JVM unit tests cover:
 - `BoardBuilder` merge, dedupe, toggle and truncation
 - settings
 - the car text formatting
+- the phone dot-matrix font and board layout
+
+The proxy has its own tests: `cd proxy; npm test`.
 
 ## Out of scope (for now)
 
-Backend/proxy, Play Store release, arrivals boards, journey planning, notifications.
+Play Store release, arrivals boards, journey planning, notifications.
