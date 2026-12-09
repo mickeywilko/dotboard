@@ -1,0 +1,115 @@
+{
+  "trainServices": [
+    {
+      "futureCancellation": false,
+      "futureDelay": false,
+      "origin": [
+        {
+          "locationName": "Brighton",
+          "crs": "BTN",
+          "assocIsCancelled": false
+        }
+      ],
+      "destination": [
+        {
+          "locationName": "London Victoria",
+          "crs": "VIC",
+          "via": "via Gatwick Airport",
+          "assocIsCancelled": false
+        }
+      ],
+      "std": "14:39",
+      "etd": "On time",
+      "platform": "6",
+      "operator": "Gatwick Express",
+      "operatorCode": "GX",
+      "isCircularRoute": false,
+      "isCancelled": false,
+      "filterLocationCancelled": false,
+      "serviceType": "train",
+      "length": 8,
+      "detachFront": false,
+      "isReverseFormation": false,
+      "serviceID": "11497765BRGHTN__"
+    },
+    {
+      "futureCancellation": false,
+      "futureDelay": false,
+      "origin": [
+        {
+          "locationName": "Brighton",
+          "crs": "BTN",
+          "assocIsCancelled": false
+        }
+      ],
+      "destination": [
+        {
+          "locationName": "Southampton Central",
+          "crs": "SOU",
+          "assocIsCancelled": false
+        }
+      ],
+      "std": "14:43",
+      "etd": "On time",
+      "platform": "1",
+      "operator": "Southern",
+      "operatorCode": "SN",
+      "isCircularRoute": false,
+      "isCancelled": false,
+      "filterLocationCancelled": false,
+      "serviceType": "train",
+      "length": 4,
+      "detachFront": false,
+      "isReverseFormation": false,
+      "serviceID": "11495369BRGHTN__"
+    },
+    {
+      "futureCancellation": false,
+      "futureDelay": false,
+      "origin": [
+        {
+          "locationName": "Brighton",
+          "crs": "BTN",
+          "assocIsCancelled": false
+        }
+      ],
+      "destination": [
+        {
+          "locationName": "Cambridge",
+          "crs": "CBG",
+          "assocIsCancelled": false
+        }
+      ],
+      "std": "14:44",
+      "etd": "Cancelled",
+      "operator": "Thameslink",
+      "operatorCode": "TL",
+      "isCircularRoute": false,
+      "isCancelled": true,
+      "filterLocationCancelled": false,
+      "serviceType": "train",
+      "length": 0,
+      "detachFront": false,
+      "isReverseFormation": false,
+      "cancelReason": "This service has been cancelled because of a person being hit by a train earlier today",
+      "serviceID": "11512182BRGHTN__"
+    }
+  ],
+  "generatedAt": "2026-12-09T14:39:35.2488189+00:00",
+  "locationName": "Brighton",
+  "crs": "BTN",
+  "filterType": "to",
+  "nrccMessages": [
+    {
+      "Value": "Southern services&nbsp;between&nbsp;Fareham and&nbsp;Southampton Central&nbsp;may be delayed or revised. Latest information can be found in the Disruptions area of the <a href=\"https://www.nationalrail.co.uk/disruptions/fareham-20261208/\">National Rail website</a>."
+    },
+    {
+      "Value": "Trains running between East Croydon and Gatwick Airport may be cancelled, delayed by up to 60 minutes or revised. Latest information can be found in the Disruptions area of the <a href=\"https://www.nationalrail.co.uk/disruptions/purley-20261209/\">National Rail website.</a>"
+    }
+  ],
+  "platformAvailable": true,
+  "areServicesAvailable": true,
+  "Xmlns": {
+    "Count": 8
+  }
+}
