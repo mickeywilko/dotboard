@@ -13,6 +13,8 @@ import com.google.android.gms.location.Priority
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.flowOf
+import uk.dotboard.BuildConfig
 import uk.dotboard.domain.LatLon
 
 /** Device location via the Fused Location Provider. */
@@ -20,7 +22,11 @@ class LocationSource(context: Context) {
     private val appContext = context.applicationContext
     private val client = LocationServices.getFusedLocationProviderClient(appContext)
 
-    fun hasPermission(): Boolean = listOf(
+    /** Debug builds only: a fixed location from dotboard.demo.location, for screenshots. */
+    private val demo: LatLon? = BuildConfig.DEMO_LOCATION.split(',').mapNotNull { it.trim().toDoubleOrNull() }
+        .takeIf { it.size == 2 }?.let { LatLon(it[0], it[1]) }
+
+    fun hasPermission(): Boolean = demo != null || listOf(
         Manifest.permission.ACCESS_FINE_LOCATION,
         Manifest.permission.ACCESS_COARSE_LOCATION,
     ).any { appContext.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
@@ -31,7 +37,11 @@ class LocationSource(context: Context) {
      * permission is missing or revoked.
      */
     @SuppressLint("MissingPermission") // checked by hasPermission(); SecurityException handled below
-    fun updates(intervalMillis: Long = 30_000, minDistanceMetres: Float = 100f): Flow<LatLon> = callbackFlow {
+    fun updates(intervalMillis: Long = 30_000, minDistanceMetres: Float = 100f): Flow<LatLon> =
+        demo?.let { flowOf(it) } ?: realUpdates(intervalMillis, minDistanceMetres)
+
+    @SuppressLint("MissingPermission")
+    private fun realUpdates(intervalMillis: Long, minDistanceMetres: Float): Flow<LatLon> = callbackFlow {
         if (!hasPermission()) {
             close()
             return@callbackFlow

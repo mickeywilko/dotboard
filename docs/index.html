@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotboard: live UK train times for Android Auto</title>
+<meta name="description" content="Free Android Auto app showing National Rail live departure boards for the stations near you, styled like a station dot-matrix board. No account or API key needed.">
+<link rel="canonical" href="https://mickeywilko.github.io/dotboard/">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dotboard: live UK train times for Android Auto">
+<meta property="og:description" content="National Rail live departures from the stations near you, on your car screen.">
+<meta property="og:url" content="https://mickeywilko.github.io/dotboard/">
+<meta property="og:image" content="https://mickeywilko.github.io/dotboard/img/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Dotboard",
+  "description": "Live UK train times and National Rail departure boards for Android Auto.",
+  "applicationCategory": "TravelApplication",
+  "operatingSystem": "Android 10+, Android Auto",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+  "downloadUrl": "https://github.com/mickeywilko/dotboard/releases/latest/download/dotboard.apk",
+  "url": "https://mickeywilko.github.io/dotboard/"
+}
+</script>
+<style>
+  :root { --bg:#0d0e12; --panel:#16181e; --amber:#ffb000; --text:#e8e6e1; --muted:#9a9890; --green:#4cd964; --red:#ff6b5e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  a { color:var(--amber); }
+  .wrap { max-width:980px; margin:0 auto; padding:0 20px; }
+  header { padding:56px 0 32px; text-align:center; }
+  header img { width:112px; height:112px; border-radius:24px; }
+  h1 { margin:18px 0 6px; font-size:clamp(2rem,6vw,3.2rem); letter-spacing:.02em; }
+  /* dot-matrix look: amber text over a dot grid */
+  .dots { display:inline-block; padding:10px 22px; border-radius:10px; color:var(--amber);
+    font-family:"Courier New",ui-monospace,monospace; font-weight:700; text-shadow:0 0 8px rgba(255,176,0,.55);
+    background:#050505 radial-gradient(circle,#1d1a12 1.2px,transparent 1.4px) 0 0/6px 6px; }
+  .tag { font-size:1.2rem; color:var(--muted); max-width:640px; margin:8px auto 28px; }
+  .btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .btn { display:inline-block; padding:13px 24px; border-radius:999px; font-weight:600; text-decoration:none; }
+  .btn.primary { background:var(--amber); color:#111; }
+  .btn.ghost { border:1px solid #3a3d46; color:var(--text); }
+  .small { font-size:.9rem; color:var(--muted); }
+  section { padding:36px 0; border-top:1px solid #23262e; }
+  h2 { font-size:1.6rem; margin:0 0 16px; }
+  .shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+  figure { margin:0; }
+  figure img { width:100%; border-radius:14px; display:block; border:1px solid #2a2d35; }
+  figcaption { color:var(--muted); font-size:.92rem; margin-top:8px; }
+  .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; list-style:none; padding:0; margin:0; }
+  .features li { background:var(--panel); border-radius:12px; padding:16px 18px; }
+  .features b { color:var(--amber); }
+  ol li { margin-bottom:8px; }
+  footer { padding:32px 0 48px; border-top:1px solid #23262e; color:var(--muted); font-size:.92rem; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="img/icon-256.png" alt="Dotboard app icon">
+    <h1><span class="dots">DOTBOARD</span></h1>
+    <p class="tag">Live UK train times on your Android Auto car screen. National Rail departure boards for the stations near you, styled like the dot-matrix boards on the platform.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/mickeywilko/dotboard/releases/latest/download/dotboard.apk">Download the APK</a>
+      <a class="btn ghost" href="https://github.com/mickeywilko/dotboard">View on GitHub</a>
+    </div>
+    <p class="small">Free · Android 10+ · No account or API key needed · Play Store listing coming</p>
+  </header>
+
+  <section>
+    <h2>On your car screen</h2>
+    <div class="shots">
+      <figure><img src="img/car-board.png" alt="Android Auto screen listing nearby stations with the next departures and minutes to go" loading="lazy"><figcaption>The nearest stations and your favourites, with the next three trains from each.</figcaption></figure>
+      <figure><img src="img/car-station.png" alt="Station departures with platforms, operators and on-time status" loading="lazy"><figcaption>Tap a station for up to ten departures, platforms and disruption messages.</figcaption></figure>
+      <figure><img src="img/car-calling-points.png" alt="Calling points for a train with expected times" loading="lazy"><figcaption>Tap a train to see where it calls and when.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why Dotboard?</h2>
+    <p>I wanted to glance at the dashboard and see the train times for the stations near me. Nothing like that existed for Android Auto, so I built it: real-time National Rail departures for every station in Great Britain, right on the car screen.</p>
+    <ul class="features">
+      <li><b>Nearby and favourites.</b> The 5 nearest stations plus the ones you star, wherever you are.</li>
+      <li><b>Live status.</b> Amber times like a real board, green for on time, red for delays and cancellations.</li>
+      <li><b>Times or minutes.</b> One tap on the clock switches between 17:26 and “8 min”.</li>
+      <li><b>Phone board too.</b> A dot-matrix departure board for your stations on the phone.</li>
+      <li><b>Private.</b> No account, no ads, no tracking. Your location never leaves your phone.</li>
+      <li><b>Keyless.</b> Train data comes through the Dotboard server, so there’s nothing to sign up for.</li>
+    </ul>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <p>Dotboard isn’t on the Play Store yet (I’m working on getting it listed), so for now you install it yourself. It takes two minutes:</p>
+    <ol>
+      <li>On your Android phone, <a href="https://github.com/mickeywilko/dotboard/releases/latest/download/dotboard.apk">download dotboard.apk</a> and open it. Allow installs from your browser when asked, then tap <b>Install</b>. If Play Protect warns about an unknown app, choose <b>More details → Install anyway</b>.</li>
+      <li>Open Dotboard, allow location, and star your favourite stations.</li>
+      <li>Open <b>Android Auto</b> settings, scroll down and tap <b>Version</b> 10 times to turn on developer mode. Then tap <b>⋮ → Developer settings</b> and turn on <b>Unknown sources</b>.</li>
+      <li>Connect to your car. Dotboard appears in the Android Auto launcher.</li>
+    </ol>
+    <p class="small">More help in the <a href="https://github.com/mickeywilko/dotboard#install-it">full guide</a>. Problems or ideas? <a href="https://github.com/mickeywilko/dotboard/issues">Open an issue</a>.</p>
+  </section>
+
+  <footer>
+    Built by <a href="https://github.com/mickeywilko">mickeywilko</a> and Uncle Claude.<br>
+    Train data: Darwin, via the Rail Data Marketplace. <b>Powered by National Rail Enquiries.</b><br>
+    <a href="privacy.html">Privacy policy</a>
+  </footer>
+</div>
+</body>
+</html>

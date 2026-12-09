@@ -24,3 +24,6 @@ dotboard.proxy.token=
 dotboard.release.store=
 dotboard.release.password=
 dotboard.release.alias=dotboard
+
+## Debug builds only: optional fixed "lat,lon" for screenshots and demos.
+dotboard.demo.location=

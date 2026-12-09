@@ -62,8 +62,11 @@ android {
         debug {
             // Lets a development build sit alongside the released app on the same phone.
             applicationIdSuffix = ".debug"
+            // Optional "lat,lon" to pretend the phone is somewhere else (screenshots, demos).
+            buildConfigField("String", "DEMO_LOCATION", quoted(prop("dotboard.demo.location")))
         }
         release {
+            buildConfigField("String", "DEMO_LOCATION", "\"\"")
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release")
         }

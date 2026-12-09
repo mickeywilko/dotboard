@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · Dotboard</title>
+<meta name="description" content="How the Dotboard Android Auto train times app handles your data.">
+<link rel="canonical" href="https://mickeywilko.github.io/dotboard/privacy.html">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<style>
+  :root { --bg:#0d0e12; --panel:#16181e; --amber:#ffb000; --text:#e8e6e1; --muted:#9a9890; --green:#4cd964; --red:#ff6b5e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  a { color:var(--amber); }
+  .wrap { max-width:980px; margin:0 auto; padding:0 20px; }
+  header { padding:56px 0 32px; text-align:center; }
+  header img { width:112px; height:112px; border-radius:24px; }
+  h1 { margin:18px 0 6px; font-size:clamp(2rem,6vw,3.2rem); letter-spacing:.02em; }
+  /* dot-matrix look: amber text over a dot grid */
+  .dots { display:inline-block; padding:10px 22px; border-radius:10px; color:var(--amber);
+    font-family:"Courier New",ui-monospace,monospace; font-weight:700; text-shadow:0 0 8px rgba(255,176,0,.55);
+    background:#050505 radial-gradient(circle,#1d1a12 1.2px,transparent 1.4px) 0 0/6px 6px; }
+  .tag { font-size:1.2rem; color:var(--muted); max-width:640px; margin:8px auto 28px; }
+  .btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .btn { display:inline-block; padding:13px 24px; border-radius:999px; font-weight:600; text-decoration:none; }
+  .btn.primary { background:var(--amber); color:#111; }
+  .btn.ghost { border:1px solid #3a3d46; color:var(--text); }
+  .small { font-size:.9rem; color:var(--muted); }
+  section { padding:36px 0; border-top:1px solid #23262e; }
+  h2 { font-size:1.6rem; margin:0 0 16px; }
+  .shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+  figure { margin:0; }
+  figure img { width:100%; border-radius:14px; display:block; border:1px solid #2a2d35; }
+  figcaption { color:var(--muted); font-size:.92rem; margin-top:8px; }
+  .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; list-style:none; padding:0; margin:0; }
+  .features li { background:var(--panel); border-radius:12px; padding:16px 18px; }
+  .features b { color:var(--amber); }
+  ol li { margin-bottom:8px; }
+  footer { padding:32px 0 48px; border-top:1px solid #23262e; color:var(--muted); font-size:.92rem; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section style="border-top:0">
+    <p><a href="./">← Dotboard</a></p>
+    <h1 style="font-size:2rem">Privacy policy</h1>
+    <p class="small">Last updated 9 December 2026</p>
+
+    <h2>The short version</h2>
+    <p>Dotboard has no accounts, no ads, no analytics and no tracking. Your location never leaves your phone.</p>
+
+    <h2>Location</h2>
+    <p>Dotboard uses your phone’s location to work out which railway stations are nearest. That happens entirely on your phone, using a station list built into the app. Your location is not sent anywhere and is not stored.</p>
+
+    <h2>Train data requests</h2>
+    <p>To show departures, the app asks the Dotboard server (a Cloudflare Worker) for the boards of specific stations, by their three-letter station code (for example “BTN” for Brighton), and for the calling points of a chosen train. The server fetches this from National Rail’s Darwin service via the Rail Data Marketplace and caches it briefly so many people can share the same answer.</p>
+    <p>Like any web server, it sees your internet (IP) address when the app connects. It uses it only to limit how many requests one device can make per minute, and does not store it or any request logs. Cloudflare processes these connections under the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>.</p>
+
+    <h2>Data stored on your phone</h2>
+    <p>Your favourite stations and display settings are saved on your phone only. Uninstalling the app deletes them.</p>
+
+    <h2>Children</h2>
+    <p>Dotboard does not knowingly collect any personal information from anyone, including children.</p>
+
+    <h2>Changes and contact</h2>
+    <p>If this policy changes, the new version will be published on this page. Questions? <a href="https://github.com/mickeywilko/dotboard/issues">Open an issue on GitHub</a>.</p>
+  </section>
+  <footer>Powered by National Rail Enquiries.</footer>
+</div>
+</body>
+</html>
