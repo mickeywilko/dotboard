@@ -1,10 +1,12 @@
-# Dotboard
+# Dotboard: live UK train times for Android Auto
 
-**UK live train departures on your Android Auto car screen, styled like a station dot-matrix board.**
+**National Rail live departure boards on your Android Auto car screen, styled like a station dot-matrix board.** Free, and no API key needed.
 
 ## Why it exists
 
-I wanted to glance at the dashboard and see when the next trains leave from the stations near me. Nothing like that existed for Android Auto, so I built Dotboard.
+I wanted to glance at the dashboard and see the train times for the stations near me. Nothing like that existed for Android Auto, so I built Dotboard: real-time National Rail departures for every station in Great Britain, right on the car screen.
+
+Built by me and Uncle Claude.
 
 ## What it does
 
