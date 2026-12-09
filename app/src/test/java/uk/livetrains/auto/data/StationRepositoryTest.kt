@@ -1,0 +1,96 @@
+package uk.livetrains.auto.data
+
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class StationRepositoryTest {
+
+    private val sampleCsv = """
+        crs,name,lat,lon
+        BTN,Brighton,50.829005,-0.14128
+        LRB,London Road (Brighton),50.836683,-0.136417
+        HOV,Hove,50.835231,-0.170758
+        "KGX","London Kings Cross",51.530883,-0.122926
+        BAD,not a number,abc,0
+    """.trimIndent()
+
+    @Test
+    fun `parses rows, skips header and malformed lines, handles quotes`() = runTest {
+        val repo = StationRepository({ sampleCsv.byteInputStream() }, StandardTestDispatcher(testScheduler))
+        val all = repo.all()
+        assertEquals(listOf("BTN", "LRB", "HOV", "KGX"), all.map { it.crs })
+        assertEquals("London Road (Brighton)", all[1].name)
+        assertEquals("London Kings Cross", all[3].name)
+    }
+
+    @Test
+    fun `nearest orders by distance and limits to n`() = runTest {
+        val repo = StationRepository({ sampleCsv.byteInputStream() }, StandardTestDispatcher(testScheduler))
+        // Brighton clock tower
+        val result = repo.nearest(50.8247, -0.1426, 2)
+        assertEquals(listOf("BTN", "LRB"), result.map { it.crs })
+    }
+
+    @Test
+    fun `nearest with n larger than list returns everything, n of zero returns nothing`() = runTest {
+        val repo = StationRepository({ sampleCsv.byteInputStream() }, StandardTestDispatcher(testScheduler))
+        assertEquals(4, repo.nearest(51.5, -0.1, 50).size)
+        assertTrue(repo.nearest(51.5, -0.1, 0).isEmpty())
+    }
+
+    @Test
+    fun `byCrs is case insensitive`() = runTest {
+        val repo = StationRepository({ sampleCsv.byteInputStream() }, StandardTestDispatcher(testScheduler))
+        assertEquals("Hove", repo.byCrs("hov")?.name)
+        assertNull(repo.byCrs("ZZZ"))
+    }
+
+    @Test
+    fun `csv is only read once`() = runTest {
+        var opens = 0
+        val repo = StationRepository({ opens++; sampleCsv.byteInputStream() }, StandardTestDispatcher(testScheduler))
+        repo.all(); repo.nearest(50.8, -0.1, 3); repo.byCrs("BTN")
+        assertEquals(1, opens)
+    }
+
+    @Test
+    fun `bundled stations csv gives expected nearest stations`() = runTest {
+        // Unit tests run with the module directory (app/) as working dir.
+        val csv = File("src/main/assets/stations.csv")
+        val repo = StationRepository({ csv.inputStream() }, StandardTestDispatcher(testScheduler))
+
+        assertTrue("expected ~2,600 stations", repo.all().size in 2_500..2_800)
+        assertEquals(
+            listOf("BTN", "LRB", "HOV", "PRP", "MCB"),
+            repo.nearest(50.8247, -0.1426, 5).map { it.crs }, // Brighton clock tower
+        )
+        assertEquals(
+            listOf("KGX", "STP"),
+            repo.nearest(51.5320, -0.1240, 2).map { it.crs }, // King's Cross concourse
+        )
+        assertEquals(
+            listOf("EDB", "HYM"),
+            repo.nearest(55.9486, -3.1999, 2).map { it.crs }, // Edinburgh Castle
+        )
+    }
+}
+
+class GeoTest {
+    @Test
+    fun `haversine distance matches known value`() {
+        // London Kings Cross -> Edinburgh Waverley is ~534 km as the crow flies.
+        val d = Geo.distanceMetres(51.530883, -0.122926, 55.952393, -3.188228)
+        assertEquals(534_000.0, d, 3_000.0)
+        assertEquals(0.0, Geo.distanceMetres(50.0, -1.0, 50.0, -1.0), 1e-9)
+    }
+
+    @Test
+    fun `metres to miles`() {
+        assertEquals(1.0, Geo.metresToMiles(1_609.344), 1e-9)
+    }
+}
