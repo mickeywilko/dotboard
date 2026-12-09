@@ -1,0 +1,22 @@
+# Secrets
+local.properties
+*.env
+.env
+
+# Gradle / Android Studio
+.gradle/
+build/
+/captures
+.externalNativeBuild
+.cxx
+*.iml
+.idea/
+.kotlin/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Scratch API output (sample used in tests lives under app/src/test/resources)
+scripts/out/
