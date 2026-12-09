@@ -1,4 +1,6 @@
-# Dotboard: UK live trains for Android Auto
+# Dotboard
+
+UK live train departures for Android Auto, styled like a station dot-matrix board.
 
 Live departures from nearby UK rail stations on your car screen.
 
@@ -125,8 +127,8 @@ Useful DHU console commands:
 ## Project layout
 
 ```
-app/src/main/java/uk/livetrains/auto/
-  TrainsApp.kt               AppContainer: the shared repositories and data source
+app/src/main/java/uk/dotboard/
+  DotboardApp.kt               AppContainer: the shared repositories and data source
   data/
     DepartureSource.kt       Interface the UI and domain code use
     DarwinDirectSource.kt    Direct Rail Data Marketplace implementation (Ktor + OkHttp)
@@ -147,7 +149,7 @@ scripts/
   build_stations.py          Rebuilds stations.csv from NaPTAN
 ```
 
-- **Swapping the data source:** UI and domain code only see `DepartureSource` and our own models. To use a backend proxy later, write a `ProxySource : DepartureSource` and change the one line in `AppContainer` (`TrainsApp.kt`).
+- **Swapping the data source:** UI and domain code only see `DepartureSource` and our own models. To use a backend proxy later, write a `ProxySource : DepartureSource` and change the one line in `AppContainer` (`DotboardApp.kt`).
 
 ### Car behaviour
 

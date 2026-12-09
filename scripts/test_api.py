@@ -72,7 +72,7 @@ def get_json(base_url: str, path: str, key: str, header: str, query: dict | None
         url += "?" + urllib.parse.urlencode(query)
     # The RDM gateway returns 403 for urllib's default "Python-urllib/x.y" User-Agent.
     req = urllib.request.Request(
-        url, headers={header: key, "Accept": "application/json", "User-Agent": "uk-live-trains/0.1"}
+        url, headers={header: key, "Accept": "application/json", "User-Agent": "dotboard/0.1"}
     )
     print(f"GET {url}  [{header}: ***]", file=sys.stderr)
     try:

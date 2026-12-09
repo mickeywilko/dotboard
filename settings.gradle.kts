@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "uk-live-trains"
+rootProject.name = "dotboard"
 include(":app")

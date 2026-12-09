@@ -15,14 +15,14 @@ fun rdm(key: String): String =
     "\"" + localProps.getProperty("rdm.$key", "").replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 android {
-    namespace = "uk.livetrains.auto"
+    namespace = "uk.dotboard"
     compileSdk {
         // AndroidX Compose 1.13 needs API 37.1+ (minor SDK releases).
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "uk.livetrains.auto"
+        applicationId = "uk.dotboard"
         minSdk = 29
         targetSdk = 37
         versionCode = 1

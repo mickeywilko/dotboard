@@ -163,7 +163,7 @@ def main() -> None:
         data = args.input.read_bytes()
     else:
         print(f"Downloading {URL}", file=sys.stderr)
-        req = urllib.request.Request(URL, headers={"User-Agent": "uk-live-trains/0.1"})
+        req = urllib.request.Request(URL, headers={"User-Agent": "dotboard/0.1"})
         with urllib.request.urlopen(req, timeout=300) as resp:
             data = resp.read()
 

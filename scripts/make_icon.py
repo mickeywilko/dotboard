@@ -1,11 +1,19 @@
-"""Generates the Dotboard launcher icon: an amber dot-matrix 'D' on a dim dot grid.
+"""Builds the Dotboard launcher icon.
 
-Writes vector drawables for the adaptive icon's foreground and monochrome (themed) layers.
-Run: python scripts/make_icon.py
+Foreground: art/dotboard-icon.png (the chosen fal concept), cropped inside its bezel and
+written as PNGs for each screen density. Monochrome (themed icon) layer: a vector dot-matrix 'D'.
+Needs Pillow. Run: python scripts/make_icon.py
 """
 from pathlib import Path
 
-RES = Path(__file__).resolve().parent.parent / "app/src/main/res/drawable"
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+RES = ROOT / "app/src/main/res/drawable"
+SOURCE = ROOT / "art/dotboard-icon.png"
+PANEL = (52, 52, 972, 972)   # the dark dot panel inside the source image's bezel
+PANEL_DP = 72                # panel size within the 108 dp adaptive layer: fills the visible area, D stays in the safe zone
+DENSITIES = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 GRID = 11            # dots per side
 AREA = (22.0, 86.0)  # inside the 108-unit adaptive icon, a little beyond the 66-unit safe zone
 LIT, DIM = "#FFFFB000", "#FF3A2A0A"
@@ -58,6 +66,16 @@ def vector(paths) -> str:
 cells = [(c, r) for r in range(GRID) for c in range(GRID)]
 on = [p for p in cells if lit(*p)]
 off = [p for p in cells if not lit(*p)]
-(RES / "ic_launcher_foreground.xml").write_text(vector([(DIM, circles(off)), (LIT, circles(on))]), encoding="utf-8")
 (RES / "ic_launcher_monochrome.xml").write_text(vector([("#FFFFFFFF", circles(on))]), encoding="utf-8")
 print(f"{len(on)} lit dots, {len(off)} dim dots")
+
+panel = Image.open(SOURCE).convert("RGBA").crop(PANEL)
+for name, scale in DENSITIES.items():
+    size, inner = round(108 * scale), round(PANEL_DP * scale)
+    layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    offset = (size - inner) // 2
+    layer.paste(panel.resize((inner, inner), Image.LANCZOS), (offset, offset))
+    out = ROOT / f"app/src/main/res/mipmap-{name}"
+    out.mkdir(exist_ok=True)
+    layer.save(out / "ic_launcher_foreground.png", optimize=True)
+print("foreground PNGs written for", ", ".join(DENSITIES))
