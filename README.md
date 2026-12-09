@@ -114,6 +114,20 @@ Elsewhere, or from Android Studio, the usual Gradle commands work:
 
 The APK is written to `app\build\outputs\apk\debug\app-debug.apk`.
 
+Debug builds use the same app ID as releases and, once the release keystore is set up (below), the same signing key. So a test build installs over the released app, keeping its favourites, and there's only ever one Dotboard on the phone. Without the keystore they're signed with the standard debug key, so uninstall a released copy first.
+
+`dotboard.demo.location=lat,lon` in `local.properties` makes debug builds pretend to be there (used for the website screenshots, at Brighton). Release builds ignore it.
+
+The website is plain HTML in `docs/`, published by GitHub Pages.
+
+### Release builds
+
+```powershell
+.\build.ps1 :app:assembleRelease
+```
+
+Release APKs are signed with a keystore named in `local.properties` (`dotboard.release.store`, `.password`, `.alias`). Keep the keystore outside the repo and back it up: updates must be signed with the same key, or phones refuse to install them over the old version. Set `dotboard.proxy.url` and `dotboard.proxy.token` first, so the release doesn't contain your RDM keys. Bump `versionCode` and `versionName` in `app/build.gradle.kts` for each release.
+
 ---
 
 ## 3. Install a development build
