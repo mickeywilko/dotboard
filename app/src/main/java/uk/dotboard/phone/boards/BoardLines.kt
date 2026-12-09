@@ -15,7 +15,7 @@ object BoardLines {
     const val COLUMNS = 192
 
     private const val TIME_COL = 0
-    private const val DEST_COL = 30
+    private const val DEST_COL = 34   // room for "59 min" plus a gap
     private const val PLAT_END = 140   // platform right-aligned to here
     private const val STATUS_END = COLUMNS
     private const val DEST_END = 124
@@ -34,11 +34,28 @@ object BoardLines {
         }
     }
 
-    fun train(train: Train): List<DotText> {
+    /**
+     * The time column: the departure time, or with [countdownAt] set, minutes until it leaves
+     * ("Due", "4 min"), using the expected time when the train is late. Cancelled trains and
+     * departures an hour or more away keep the clock time.
+     */
+    fun timeText(train: Train, countdownAt: String? = null): String {
+        if (countdownAt == null || DepartureFormatter.isCancelled(train)) return train.scheduled
+        val departs = train.expected.takeIf { DepartureFormatter.delayMinutes(train.scheduled, it) != null } ?: train.scheduled
+        val minutes = DepartureFormatter.delayMinutes(countdownAt, departs) ?: return train.scheduled
+        return when {
+            minutes <= 0 -> "Due"
+            minutes < 60 -> "$minutes min"
+            else -> train.scheduled
+        }
+    }
+
+    /** One departure line. [countdownAt] ("HH:MM", now) switches the time column to minutes to go. */
+    fun train(train: Train, countdownAt: String? = null): List<DotText> {
         val (statusText, statusColor) = status(train)
         val dest = DotFont.ellipsize(train.destination, DEST_END - DEST_COL)
         return buildList {
-            add(DotText(train.scheduled, TIME_COL))
+            add(DotText(timeText(train, countdownAt), TIME_COL))
             add(DotText(dest, DEST_COL))
             if (!DepartureFormatter.isCancelled(train)) train.platform?.let { add(DotText(it, PLAT_END, alignEnd = true)) }
             if (statusText.isNotEmpty()) add(DotText(statusText, STATUS_END, statusColor, alignEnd = true))

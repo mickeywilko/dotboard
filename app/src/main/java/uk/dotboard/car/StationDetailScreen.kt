@@ -28,11 +28,19 @@ class StationDetailScreen(carContext: CarContext, private val row: DisplayBoard)
             else -> {
                 board.trains.forEach { list.addItem(trainRow(it)) }
                 board.messages.firstOrNull()?.let { message ->
-                    list.addItem(Row.Builder().setTitle("Disruption").addText(message).build())
+                    list.addItem(
+                        Row.Builder().setTitle("Disruption").addText(message)
+                            .setOnClickListener { push("Disruption", board.messages.joinToString(separator = "\n\n")) }
+                            .build(),
+                    )
                 }
             }
         }
-        if (board != null) list.addItem(Row.Builder().setTitle(ATTRIBUTION).build())
+        // Every row is tappable on purpose: with untappable rows at the end of the list, Android Auto
+        // opens this screen scrolled down towards them instead of at the top.
+        if (board != null) {
+            list.addItem(Row.Builder().setTitle(ATTRIBUTION).setOnClickListener { push("Data sources", DATA_SOURCES) }.build())
+        }
 
         return ListTemplate.Builder()
             .setTitle(title)
@@ -59,7 +67,13 @@ class StationDetailScreen(carContext: CarContext, private val row: DisplayBoard)
             .build()
     }
 
+    private fun push(title: String, text: String) = screenManager.push(InfoScreen(carContext, title, text))
+
     companion object {
         const val ATTRIBUTION = "Powered by National Rail Enquiries"
+        private const val DATA_SOURCES =
+            "Live departures and calling points: National Rail Enquiries (Darwin), via the Rail Data Marketplace. " +
+                "Station locations: NaPTAN, Department for Transport, under the Open Government Licence v3.0. " +
+                "Times may change; check station information before you travel."
     }
 }

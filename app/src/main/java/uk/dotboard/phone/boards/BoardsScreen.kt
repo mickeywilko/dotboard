@@ -44,7 +44,9 @@ import uk.dotboard.phone.dotmatrix.DotPanel
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-private val CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss")
+private val HH_MM = DateTimeFormatter.ofPattern("HH:mm")
+private const val SHOW_TIME_MILLIS = 5_000L
+private const val SHOW_COUNTDOWN_MILLIS = 7_000L
 
 /** Live station signs in the style of UK dot-matrix departure boards. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,6 +57,16 @@ fun BoardsScreen(
     bottomBar: @Composable () -> Unit,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
+    // Like station boards, alternate the time column: departure time for 5 s, then minutes to go for 7 s.
+    var countdownAt by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            countdownAt = null
+            delay(SHOW_TIME_MILLIS)
+            countdownAt = LocalTime.now().format(HH_MM)
+            delay(SHOW_COUNTDOWN_MILLIS)
+        }
+    }
     Scaffold(
         containerColor = Color.Black,
         topBar = {
@@ -78,7 +90,6 @@ fun BoardsScreen(
             contentPadding = PaddingValues(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item { ClockPanel() }
             when {
                 state.loading -> item {
                     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
@@ -93,7 +104,7 @@ fun BoardsScreen(
                         modifier = Modifier.fillMaxWidth().padding(24.dp),
                     )
                 }
-                else -> items(state.boards, key = { it.display.station.crs }) { StationSign(it) }
+                else -> items(state.boards, key = { it.display.station.crs }) { StationSign(it, countdownAt) }
             }
             item {
                 Text(
@@ -109,21 +120,7 @@ fun BoardsScreen(
 }
 
 @Composable
-private fun ClockPanel() {
-    var now by remember { mutableStateOf(LocalTime.now()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = LocalTime.now()
-            delay(1_000L - System.currentTimeMillis() % 1_000L)
-        }
-    }
-    DotPanel(Modifier.fillMaxWidth()) {
-        DotLineCentered(now.format(CLOCK), columns = 64)
-    }
-}
-
-@Composable
-private fun StationSign(board: PhoneBoard) {
+private fun StationSign(board: PhoneBoard, countdownAt: String?) {
     val d = board.display
     val cols = BoardLines.COLUMNS
     DotPanel(Modifier.fillMaxWidth()) {
@@ -137,7 +134,7 @@ private fun StationSign(board: PhoneBoard) {
             d.board == null -> DotLineCentered("Departures unavailable", cols, BoardColors.Red)
             trains.isEmpty() -> DotLineCentered("No departures", cols)
             else -> trains.forEachIndexed { i, train ->
-                DotLine(BoardLines.train(train), cols)
+                DotLine(BoardLines.train(train, countdownAt), cols)
                 if (i == 0 && board.callingAt.isNotEmpty()) {
                     DotMarquee(board.callingAt, cols, prefix = "Calling at:")
                 }

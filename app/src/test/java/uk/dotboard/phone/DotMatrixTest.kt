@@ -81,4 +81,16 @@ class DotMatrixTest {
         assertEquals("Lewes (14:10) only.", BoardLines.callingAt(listOf(cp("Lewes", "14:10"), cp("Seaford", "14:30", "Cancelled", true))))
         assertEquals("", BoardLines.callingAt(emptyList()))
     }
+
+    @Test
+    fun `time column counts down to departure, using the expected time when late`() {
+        assertEquals("15:27", BoardLines.timeText(train("On time")))
+        assertEquals("4 min", BoardLines.timeText(train("On time"), countdownAt = "15:23"))
+        assertEquals("8 min", BoardLines.timeText(train("15:31"), countdownAt = "15:23"))
+        assertEquals("Due", BoardLines.timeText(train("On time"), countdownAt = "15:27"))
+        assertEquals("Due", BoardLines.timeText(train("On time"), countdownAt = "15:29"))
+        assertEquals("15:27", BoardLines.timeText(train("Cancelled", cancelled = true), countdownAt = "15:23"))
+        assertEquals("15:27", BoardLines.timeText(train("On time"), countdownAt = "14:00"))
+        assertTrue(DotFont.width("59 min") <= 30) // leaves a gap before the destination column
+    }
 }
