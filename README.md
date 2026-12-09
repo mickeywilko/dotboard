@@ -1,18 +1,59 @@
 # Dotboard
 
-UK live train departures for Android Auto, styled like a station dot-matrix board.
+**UK live train departures on your Android Auto car screen, styled like a station dot-matrix board.**
 
-Live departures from nearby UK rail stations on your car screen.
+## Why it exists
 
-- The car screen shows the **next 3 departures** from the **5 nearest stations**, plus your **favourite stations** (listed first, whatever the distance).
-- The ★ button on the car screen (or the switch in the phone app) hides favourites without deleting them.
-- Tap a station for full details, then tap a train for its calling points.
+I wanted to glance at the dashboard and see when the next trains leave from the stations near me. Nothing like that existed for Android Auto, so I built Dotboard.
+
+## What it does
+
+- **In the car:** the next 3 departures from the **5 nearest stations**, plus your **favourite stations** (listed first, whatever the distance). Times are amber like a real board, with green for on time and red for delays and cancellations.
+- Tap a station for up to 10 departures, platforms and disruption messages. Tap a train for its calling points.
+- **★** hides or shows your favourites, and the **clock** switches between departure times and minutes to go.
+- **On your phone:** a dot-matrix departure board for your favourite stations, plus a list to add them.
+
+No account, no ads, no tracking. Your location stays on your phone; only station codes are sent to fetch departures.
 
 Data: Darwin, via the [Rail Data Marketplace](https://raildata.org.uk). **Powered by National Rail Enquiries.**
 
-Personal use, sideloaded; it isn't on the Play Store.
+---
+
+## Install it
+
+**You don't need your own API keys.** The app gets its train data through the Dotboard server (a small Cloudflare Worker run by me), which holds the National Rail keys. Just install and go.
+
+Dotboard isn't on the Play Store yet (I'll try to get it listed there), so for now you install the APK yourself:
+
+### 1. Install the app on your phone
+
+1. On your Android phone, download **[dotboard.apk](https://github.com/mickeywilko/dotboard/releases/latest/download/dotboard.apk)** from the [latest release](https://github.com/mickeywilko/dotboard/releases/latest).
+2. Open the downloaded file. Android will ask to allow installs from your browser or Files app: choose **Settings**, turn on **Allow from this source**, then go back and tap **Install**.
+   - If Play Protect warns about an unknown app, tap **More details → Install anyway**. It warns about every app that isn't from the Play Store.
+3. Open **Dotboard**, allow location, and star any favourite stations in the **Stations** tab.
+
+Needs Android 10 or newer. To update, install a newer APK over the top; your favourites are kept.
+
+### 2. Let Android Auto show it
+
+Android Auto hides apps that didn't come from the Play Store until you allow them. You only do this once:
+
+1. Open **Android Auto** settings on the phone. On most phones it's under **Settings → Connected devices → Android Auto** (or search settings for "Android Auto").
+2. Scroll to the bottom and **tap Version 10 times**. Accept the prompt to turn on developer mode.
+3. Tap **⋮ (top right) → Developer settings** and turn on **Unknown sources**.
+4. Connect to your car. **Dotboard** appears in the Android Auto app launcher. If it doesn't, unplug and reconnect, or check **Customise launcher** in Android Auto settings.
+
+### Trouble?
+
+- **"Location is off"** in the car: open Dotboard on the phone and allow location. Favourites still work without it.
+- **"Departures are unavailable"**: no signal, or the data service is down. It tries again every minute.
+- Problems or ideas: [open an issue](https://github.com/mickeywilko/dotboard/issues).
 
 ---
+
+# For developers
+
+Building your own copy? Release APKs (like the ones above) talk only to the Dotboard proxy and carry no National Rail keys. The proxy's app token isn't in this repo, so a build from source needs either your own Rail Data Marketplace keys (direct mode) or your own proxy deployment (see **Proxy server** below).
 
 ## 1. Setup
 
@@ -20,7 +61,7 @@ You need:
 
 - **Android SDK** (Android Studio installs one). The build downloads the platform it needs.
 - **JDK 17 or newer**. Android Studio's bundled JDK works.
-- **Rail Data Marketplace subscriptions** to *Live Departure Board* and *Service Details*. Each has its own key and URL, on the product's **API access** tab.
+- **Rail Data Marketplace subscriptions** (free) to *Live Departure Board* and *Service Details*. Each has its own key and URL, on the product's **API access** tab.
 
 Copy `local.properties.example` to `local.properties` in the project root and fill it in:
 
@@ -71,7 +112,7 @@ The APK is written to `app\build\outputs\apk\debug\app-debug.apk`.
 
 ---
 
-## 3. Install on your phone (sideload)
+## 3. Install a development build
 
 1. **Turn on USB debugging.** Go to Settings → About phone and tap **Build number** 7 times. Then go to Settings → System → Developer options and turn on **USB debugging**.
 2. **Connect** the phone by USB and accept the *Allow USB debugging* prompt.
@@ -222,4 +263,4 @@ The proxy has its own tests: `cd proxy; npm test`.
 
 ## Out of scope (for now)
 
-Play Store release, arrivals boards, journey planning, notifications.
+Arrivals boards, journey planning, notifications.

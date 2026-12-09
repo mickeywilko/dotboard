@@ -45,6 +45,35 @@ android {
         buildConfigField("boolean", "USES_PROXY", useProxy.toString())
     }
 
+    // Release signing: keystore and password come from git-ignored local.properties.
+    val releaseStore = prop("dotboard.release.store")
+    signingConfigs {
+        if (releaseStore.isNotEmpty()) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = prop("dotboard.release.password")
+                keyAlias = prop("dotboard.release.alias").ifEmpty { "dotboard" }
+                keyPassword = prop("dotboard.release.password")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Lets a development build sit alongside the released app on the same phone.
+            applicationIdSuffix = ".debug"
+        }
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+
+    lint {
+        // lintVital crashes on this AGP/JDK combo ("lintTool.versionKey"); run lint separately.
+        checkReleaseBuilds = false
+    }
+
     buildFeatures {
         buildConfig = true
         compose = true

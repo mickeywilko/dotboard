@@ -19,3 +19,8 @@ dotboard.proxy.token=
 
 ## Optional: API key header name (default x-apikey; used by scripts/test_api.py)
 # rdm.header=x-apikey
+
+## Release signing. Keep the keystore outside the repo and back it up.
+dotboard.release.store=
+dotboard.release.password=
+dotboard.release.alias=dotboard
