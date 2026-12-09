@@ -35,6 +35,36 @@ OUT = REPO / "app" / "src" / "main" / "assets" / "stations.csv"
 NS = {"n": "http://www.naptan.org.uk/"}
 
 # "Brighton Rail Station" -> "Brighton"; "Coombe Junction Halt (Rail Station)" -> "Coombe Junction Halt"
+# CRS codes NaPTAN lists but Darwin can't serve, found by scripts/check_stations.py. Listing
+# them would only ever show "Unavailable" in the app.
+EXCLUDE = {
+    # Second codes for parts of stations already listed under their main code.
+    "SPL": "St Pancras low level (use STP)",
+    "GCL": "Glasgow Central low level (use GLC)",
+    "GQL": "Glasgow Queen Street low level (use GLQ)",
+    "LVL": "Liverpool Lime Street low level (use LIV)",
+    "REL": "Retford low level (use RET)",
+    "TAH": "Tamworth high level (use TAM)",
+    "LIF": "Lichfield Trent Valley high level (use LTV)",
+    "ABX": "Abbey Wood Elizabeth line (use ABW)",
+    "FDX": "Farringdon Elizabeth line (use ZFD)",
+    "LSX": "Liverpool Street Elizabeth line (use LST)",
+    "PDX": "Paddington Elizabeth line (use PAD)",
+    "WHX": "Whitechapel Elizabeth line (use ZLW)",
+    "HII": "Highbury & Islington duplicate (use HHY)",
+    # Heritage railways, not in Darwin.
+    "ZZT": "Alston (South Tynedale Railway)",
+    "FRR": "Frosterley (Weardale Railway)",
+    "WLH": "Wolsingham (Weardale Railway)",
+    "MFD": "Minffordd Ffestiniog (Ffestiniog Railway)",
+    "ZBU": "Southease - Piddinghoe Road",
+    # Real stations, but Darwin's web server treats these codes as reserved names and
+    # answers 404 however they're written.
+    "BIN": "Bingham",
+    "CON": "Connel Ferry",
+    "PRN": "Parton",
+}
+
 NAME_SUFFIX = re.compile(r"\s+\(?(?:Rail(?:way)? Station|Station)\)?$", re.IGNORECASE)
 
 
@@ -119,7 +149,7 @@ def _text(el: ET.Element, path: str) -> str | None:
 def parse(xml_bytes: bytes) -> list[tuple[str, str, float, float]]:
     root = ET.fromstring(xml_bytes)
     by_crs: dict[str, tuple[str, str, float, float]] = {}
-    skipped = {"inactive": 0, "not RLY": 0, "no CRS": 0, "no location": 0}
+    skipped = {"inactive": 0, "not RLY": 0, "no CRS": 0, "no location": 0, "excluded": 0}
     for sp in root.iterfind("n:StopPoints/n:StopPoint", NS):
         if sp.get("Status", "active") != "active":
             skipped["inactive"] += 1
@@ -147,6 +177,9 @@ def parse(xml_bytes: bytes) -> list[tuple[str, str, float, float]]:
             continue
         name = clean_name(_text(sp, "n:Descriptor/n:CommonName") or crs)
         crs = crs.upper()
+        if crs in EXCLUDE:
+            skipped["excluded"] += 1
+            continue
         if crs not in by_crs:  # first active record wins
             by_crs[crs] = (crs, name, round(lat, 6), round(lon, 6))
     print(f"Skipped: {skipped}", file=sys.stderr)

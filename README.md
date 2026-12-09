@@ -243,6 +243,12 @@ python scripts/build_stations.py
 If the download fails, save this file and pass it in with `--input`:
 `https://naptan.api.dft.gov.uk/v1/access-nodes?atcoAreaCodes=910&dataFormat=xml`
 
+NaPTAN lists a few codes that Darwin can't serve: second codes for parts of stations (St Pancras low level, the Elizabeth line platforms at Paddington, and so on), heritage railways, and `BIN`, `CON` and `PRN`, which Darwin's web server treats as reserved names. These are left out via `EXCLUDE` in `build_stations.py`, so they never show as "Unavailable". After rebuilding, check for new ones with:
+
+```powershell
+python scripts/check_stations.py
+```
+
 The station data contains public sector information licensed under the Open Government Licence v3.0.
 
 ---
