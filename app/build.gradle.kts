@@ -60,8 +60,9 @@ android {
 
     buildTypes {
         debug {
-            // Lets a development build sit alongside the released app on the same phone.
-            applicationIdSuffix = ".debug"
+            // Same app ID and (when configured) the release key as release builds, so a test build
+            // installs over the released app, keeping its data, and there's only ever one Dotboard.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfig
             // Optional "lat,lon" to pretend the phone is somewhere else (screenshots, demos).
             buildConfigField("String", "DEMO_LOCATION", quoted(prop("dotboard.demo.location")))
         }
