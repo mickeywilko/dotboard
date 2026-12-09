@@ -52,6 +52,10 @@ dependencies {
     implementation(libs.ktor.client.okhttp)
     implementation(libs.androidx.datastore.preferences)
 
+    implementation(libs.androidx.car.app)
+    implementation(libs.androidx.car.app.projected)
+    implementation(libs.play.services.location)
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
