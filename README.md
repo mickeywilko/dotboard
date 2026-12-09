@@ -205,6 +205,7 @@ Builds you give to other people must not contain your RDM keys: anyone can extra
 - **Endpoints:** `GET /departures/GetDepartureBoard/{CRS}?numRows=N` and `GET /service/GetServiceDetails/{id}`, the same shapes as RDM.
 - **Auth:** the app sends a shared token as `x-apikey`; the Worker swaps in the real RDM key. The token only deters casual use, since it's in the APK too.
 - **Caching:** boards 30 s, calling points 2 min, shared by all users, so RDM usage grows with stations looked at, not users.
+- **Reserved codes:** Bingham, Connel Ferry and Parton are built from neighbouring stations' boards (see **Station data**).
 - **Limits:** valid station codes only, at most 10 rows, 120 requests a minute per client.
 - **Live:** `https://dotboard.dotboard-proxy.workers.dev`.
 
@@ -243,7 +244,9 @@ python scripts/build_stations.py
 If the download fails, save this file and pass it in with `--input`:
 `https://naptan.api.dft.gov.uk/v1/access-nodes?atcoAreaCodes=910&dataFormat=xml`
 
-NaPTAN lists a few codes that Darwin can't serve: second codes for parts of stations (St Pancras low level, the Elizabeth line platforms at Paddington, and so on), heritage railways, and `BIN`, `CON` and `PRN`, which Darwin's web server treats as reserved names. These are left out via `EXCLUDE` in `build_stations.py`, so they never show as "Unavailable". After rebuilding, check for new ones with:
+NaPTAN lists a few codes that Darwin can't serve: second codes for parts of stations (St Pancras low level, the Elizabeth line platforms at Paddington, and so on), and heritage railways. These are left out via `EXCLUDE` in `build_stations.py`, so they never show as "Unavailable".
+
+Bingham (`BIN`), Connel Ferry (`CON`) and Parton (`PRN`) are a special case: RDM's web server treats those codes as reserved names and answers 404, however they're written. The proxy builds their boards from neighbouring stations instead (trains from Nottingham and Grantham that call at Bingham, and so on; see `proxy/src/reserved.ts`). Builds that call RDM directly show them as unavailable. After rebuilding, check for new ones with:
 
 ```powershell
 python scripts/check_stations.py

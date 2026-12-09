@@ -8,7 +8,10 @@
  *
  * The app sends APP_TOKEN as x-apikey; the proxy swaps in the real RDM key. Responses are cached
  * at the edge (boards 30 s, services 2 min), so RDM usage grows with stations looked at, not users.
+ * A few station codes can't be requested from RDM directly; see reserved.ts.
  */
+
+import { RESERVED, buildReservedBoard, recentreService, splitReservedId, viaBoardPath } from "./reserved";
 
 export interface Env {
   DEPARTURES_URL: string;
@@ -90,11 +93,6 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   const r = route(url);
   if ("error" in r) return json(r.status, { error: r.error });
 
-  const upstream =
-    r.kind === "board"
-      ? `${env.DEPARTURES_URL}/GetDepartureBoard/${r.crs}?numRows=${r.rows}`
-      : `${env.SERVICE_URL}/GetServiceDetails/${encodeURIComponent(r.id)}`;
-  const key = r.kind === "board" ? env.DEPARTURES_KEY : env.SERVICE_KEY;
   const ttl = r.kind === "board" ? BOARD_TTL_SECONDS : SERVICE_TTL_SECONDS;
 
   // Cache key without the client's token, so every user shares one cached copy.
@@ -111,26 +109,58 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     return hit;
   }
 
-  let res: Response;
-  try {
-    res = await deps.fetch(upstream, {
-      headers: { "x-apikey": key, accept: "application/json", "user-agent": USER_AGENT },
-    });
-  } catch {
-    return json(502, { error: "Upstream unavailable" });
-  }
-  if (!res.ok) {
-    // Pass 4xx through (e.g. an unknown station); hide other upstream failures behind 502.
-    const status = res.status >= 400 && res.status < 500 && res.status !== 401 && res.status !== 403 ? res.status : 502;
-    return json(status, { error: `Upstream returned ${res.status}` });
-  }
+  const loaded = await load(r, env, deps);
+  if ("status" in loaded) return json(loaded.status, { error: loaded.error });
 
-  const body = await res.text();
-  const out = new Response(body, {
+  const out = new Response(loaded.body, {
     status: 200,
     headers: { "content-type": "application/json", "cache-control": `public, max-age=${ttl}` },
   });
   deps.waitUntil(deps.cache.put(cacheKey, out.clone()));
   out.headers.set("x-dotboard-cache", "MISS");
   return out;
+}
+
+type Loaded = { body: string } | { status: number; error: string };
+
+/** One upstream GET; 4xx passed through (e.g. an unknown station), other failures become 502. */
+async function upstream(url: string, key: string, deps: Deps): Promise<Loaded> {
+  let res: Response;
+  try {
+    res = await deps.fetch(url, {
+      headers: { "x-apikey": key, accept: "application/json", "user-agent": USER_AGENT },
+    });
+  } catch {
+    return { status: 502, error: "Upstream unavailable" };
+  }
+  if (!res.ok) {
+    const status = res.status >= 400 && res.status < 500 && res.status !== 401 && res.status !== 403 ? res.status : 502;
+    return { status, error: `Upstream returned ${res.status}` };
+  }
+  return { body: await res.text() };
+}
+
+/** Fetches the response body for a route, building boards for reserved station codes. */
+async function load(r: Route, env: Env, deps: Deps): Promise<Loaded> {
+  if (r.kind === "board" && RESERVED[r.crs]) {
+    const parts = await Promise.all(
+      RESERVED[r.crs].via.map((v) => upstream(`${env.DEPARTURES_URL}${viaBoardPath(v, r.crs)}`, env.DEPARTURES_KEY, deps)),
+    );
+    // A missing neighbour would silently drop trains, so fail the whole board instead.
+    const failed = parts.find((p) => "status" in p);
+    if (failed) return failed.status === 404 || failed.status === 400 ? { status: 502, error: failed.error } : failed;
+    const boards = parts.map((p) => JSON.parse((p as { body: string }).body));
+    return { body: JSON.stringify(buildReservedBoard(r.crs, boards, r.rows)) };
+  }
+  if (r.kind === "board") {
+    return upstream(`${env.DEPARTURES_URL}/GetDepartureBoard/${r.crs}?numRows=${r.rows}`, env.DEPARTURES_KEY, deps);
+  }
+  const reserved = splitReservedId(r.id);
+  const got = await upstream(
+    `${env.SERVICE_URL}/GetServiceDetails/${encodeURIComponent(reserved?.id ?? r.id)}`,
+    env.SERVICE_KEY,
+    deps,
+  );
+  if (!reserved || "status" in got) return got;
+  return { body: JSON.stringify(recentreService(reserved.target, JSON.parse(got.body))) };
 }

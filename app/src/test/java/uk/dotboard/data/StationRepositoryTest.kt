@@ -101,9 +101,13 @@ class StationRepositoryTest {
     @Test
     fun `bundled csv leaves out codes Darwin can't serve`() = runTest {
         val repo = StationRepository({ File("src/main/assets/stations.csv").inputStream() }, StandardTestDispatcher(testScheduler))
-        // Duplicate low-level / Elizabeth line codes and reserved names (see build_stations.py EXCLUDE).
-        for (crs in listOf("SPL", "GCL", "LVL", "PDX", "LSX", "CON", "PRN", "BIN")) {
+        // Duplicate low-level / Elizabeth line codes (see build_stations.py EXCLUDE).
+        for (crs in listOf("SPL", "GCL", "LVL", "PDX", "LSX")) {
             assertEquals("$crs should be excluded", null, repo.byCrs(crs))
+        }
+        // Reserved-name codes stay: the proxy builds their boards from neighbouring stations.
+        for (crs in listOf("BIN", "CON", "PRN")) {
+            assertTrue("$crs should be listed", repo.byCrs(crs) != null)
         }
         // St Pancras is still there once, under its main code.
         assertEquals(listOf("STP"), repo.nearest(51.5322, -0.1273, 1).map { it.crs }) // St Pancras LL entrance

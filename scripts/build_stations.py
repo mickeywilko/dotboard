@@ -58,12 +58,10 @@ EXCLUDE = {
     "WLH": "Wolsingham (Weardale Railway)",
     "MFD": "Minffordd Ffestiniog (Ffestiniog Railway)",
     "ZBU": "Southease - Piddinghoe Road",
-    # Real stations, but Darwin's web server treats these codes as reserved names and
-    # answers 404 however they're written.
-    "BIN": "Bingham",
-    "CON": "Connel Ferry",
-    "PRN": "Parton",
 }
+# BIN (Bingham), CON (Connel Ferry) and PRN (Parton) are kept even though RDM answers 404 for
+# them (reserved names on its web server): the Dotboard proxy builds their boards from
+# neighbouring stations (proxy/src/reserved.ts). Direct-mode builds show them as unavailable.
 
 NAME_SUFFIX = re.compile(r"\s+\(?(?:Rail(?:way)? Station|Station)\)?$", re.IGNORECASE)
 

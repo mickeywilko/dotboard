@@ -50,7 +50,8 @@ def main() -> None:
     rows = list(csv.DictReader(open(REPO / "app/src/main/assets/stations.csv", encoding="utf-8")))
     with cf.ThreadPoolExecutor(8) as ex:
         results = list(ex.map(check, rows))
-    bad = [r for r in results if r[2] != 200]
+    # Served by the proxy from neighbouring stations (proxy/src/reserved.ts).
+    bad = [r for r in results if r[2] != 200 and r[0] not in ("BIN", "CON", "PRN")]
     print(f"{len(results)} stations checked, {len(bad)} failed")
     for crs, name, code, detail in bad:
         print(f"  {crs}  {name}  ->  {code} {detail.strip()[:60]}")
