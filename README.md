@@ -1,0 +1,193 @@
+# UK Live Trains for Android Auto
+
+Live departures from nearby UK rail stations on your car screen.
+
+- The car screen shows the **next 3 departures** from the **5 nearest stations**, plus your **favourite stations** (listed first, whatever the distance).
+- The ★ button on the car screen (or the switch in the phone app) hides favourites without deleting them.
+- Tap a station for full details, then tap a train for its calling points.
+
+Data: Darwin, via the [Rail Data Marketplace](https://raildata.org.uk). **Powered by National Rail Enquiries.**
+
+Personal use, sideloaded; it isn't on the Play Store.
+
+---
+
+## 1. Setup
+
+You need:
+
+- **Android SDK** (Android Studio installs one). The build downloads the platform it needs.
+- **JDK 17 or newer**. Android Studio's bundled JDK works.
+- **Rail Data Marketplace subscriptions** to *Live Departure Board* and *Service Details*. Each has its own key and URL, on the product's **API access** tab.
+
+Copy `local.properties.example` to `local.properties` in the project root and fill it in:
+
+```properties
+sdk.dir=D\:\\Android\\Sdk
+rdm.departures.url=https://api1.raildata.org.uk/1010-live-departure-board-dep1_2/LDBWS/api/20220120
+rdm.departures.key=YOUR_LIVE_DEPARTURE_BOARD_CONSUMER_KEY
+rdm.service.url=https://api1.raildata.org.uk/1010-service-details1_2/LDBWS/api/20220120
+rdm.service.key=YOUR_SERVICE_DETAILS_CONSUMER_KEY
+```
+
+- The URLs stop at the API version (`.../api/20220120`). The app adds `GetDepartureBoard/{crs}` or `GetServiceDetails/{id}` itself.
+- Use the **consumer key**. The consumer secret isn't needed.
+- `local.properties` is git-ignored. **Never commit it.** The keys are compiled into the APK through `BuildConfig`, so don't share APKs built with your keys.
+
+### Check the API works (optional)
+
+```powershell
+python scripts/test_api.py BTN --service
+```
+
+This prints the Brighton board and the first train's details. It reads the same `local.properties` (or the environment variables `RDM_DEPARTURES_URL`, `RDM_DEPARTURES_KEY`, `RDM_SERVICE_URL` and `RDM_SERVICE_KEY`). Add `--save` to refresh the sample responses in `app/src/test/resources/`.
+
+---
+
+## 2. Build
+
+On Windows, use the build script:
+
+```powershell
+.\build.ps1            # unit tests + debug APK
+.\build.ps1 install    # build and install on the USB-connected phone
+.\build.ps1 test       # unit tests only
+```
+
+It finds a JDK 17+ and the Android SDK, and works around two problems seen on the dev PC:
+
+1. `~\.gradle\gradle.properties` pins `org.gradle.java.home` to JDK 11, which this Gradle version can't run on. The script passes a newer JDK on the command line instead.
+2. Java 16+ can fail with *"Unable to establish loopback connection"* when the user's temp path contains a space. The script points Java's socket temp folder at `.gradle\ux` instead.
+
+Elsewhere, or from Android Studio, the usual Gradle commands work:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
+```
+
+The APK is written to `app\build\outputs\apk\debug\app-debug.apk`.
+
+---
+
+## 3. Install on your phone (sideload)
+
+1. **Turn on USB debugging.** Go to Settings → About phone and tap **Build number** 7 times. Then go to Settings → System → Developer options and turn on **USB debugging**.
+2. **Connect** the phone by USB and accept the *Allow USB debugging* prompt.
+3. **Install:**
+   ```powershell
+   .\build.ps1 install
+   ```
+   or install an existing APK:
+   ```powershell
+   adb install -r app\build\outputs\apk\debug\app-debug.apk
+   ```
+   (`adb` is in `<sdk>\platform-tools`.)
+4. **Set up the app:** open **UK Live Trains** on the phone, allow location, and add any favourite stations.
+
+### Let Android Auto show the app
+
+Android Auto hides sideloaded apps until you allow unknown sources:
+
+1. Open **Android Auto** settings on the phone. On some phones it's under Settings → Connected devices → Android Auto.
+2. Scroll to the bottom and **tap the Version number 10 times**. Accept the prompt to turn on developer mode.
+3. Open **⋮ → Developer settings** and turn on **Unknown sources**.
+4. Connect to the car. **UK Live Trains** appears in the app launcher.
+
+---
+
+## 4. Test without a car: Desktop Head Unit (DHU)
+
+The DHU shows the car screen in a window on your PC, driven by your phone.
+
+1. **Install the DHU (once):**
+   ```powershell
+   & "<sdk>\cmdline-tools\latest\bin\sdkmanager.bat" "extras;google;auto"
+   ```
+2. **Start the server on the phone:** in Android Auto developer mode (see above), open **⋮ → Start head unit server**.
+3. **Forward the port and run the DHU:**
+   ```powershell
+   adb forward tcp:5277 tcp:5277
+   & "<sdk>\extras\google\auto\desktop-head-unit.exe"
+   ```
+   Keep its console window open, because the DHU exits when its input closes.
+4. Open **UK Live Trains** from the DHU's launcher. Click in the window to tap.
+
+Useful DHU console commands:
+- `day` / `night`
+- `restrict all` (simulate driving)
+- `screenshot file.png`
+- `help`
+
+**If the DHU says "Waiting for phone...":** the phone's head unit server has stopped, which usually happens after a disconnect. Choose **Stop head unit server** then **Start head unit server**, and run the DHU again.
+
+---
+
+## Project layout
+
+```
+app/src/main/java/uk/livetrains/auto/
+  TrainsApp.kt               AppContainer: the shared repositories and data source
+  data/
+    DepartureSource.kt       Interface the UI and domain code use
+    DarwinDirectSource.kt    Direct Rail Data Marketplace implementation (Ktor + OkHttp)
+    darwin/                  Raw Darwin JSON shapes and the mapper to our models
+    CachingDepartureSource.kt  30 s per-station cache (wraps any DepartureSource)
+    StationRepository.kt     Bundled station list: nearest(), search(), byCrs()
+    SettingsRepository.kt    DataStore: favourites, showFavourites
+    LocationSource.kt        Fused Location Provider as a Flow
+    model/                   Station, StationBoard, Train, ServiceDetail, CallingPoint
+  domain/
+    BoardBuilder.kt          Favourites + nearest, deduped, truncated to the car's row limit
+    DepartureFormatter.kt    Car text: "14:02 Victoria P3 · 14:10 Lewes +3 · ..."
+  car/                       Android Auto: service, BoardScreen, StationDetailScreen, ServiceScreen
+  phone/                     Compose phone UI: permissions, favourites, toggle, About
+app/src/main/assets/stations.csv   crs,name,lat,lon for ~2,600 GB stations
+scripts/
+  test_api.py                API smoke test
+  build_stations.py          Rebuilds stations.csv from NaPTAN
+```
+
+- **Swapping the data source:** UI and domain code only see `DepartureSource` and our own models. To use a backend proxy later, write a `ProxySource : DepartureSource` and change the one line in `AppContainer` (`TrainsApp.kt`).
+
+### Car behaviour
+
+- **Refresh:** every 60 s, when you move more than 500 m, and from the ↻ button. Refreshing only runs while the board is on screen.
+- **Templates:** every state uses `ListTemplate`, and updates use `invalidate()`, so refreshes don't use up Android Auto's limit on screen changes.
+- **Row limit:** rows are limited to the car's list limit (`ConstraintManager`). Favourites come first, so they're kept.
+- **Failures:** a station that fails to load shows **Unavailable** without affecting the others.
+
+---
+
+## Station data
+
+`app/src/main/assets/stations.csv` is generated from **NaPTAN** (Department for Transport), ATCO area 910 (National Rail), using the XML export because it includes CRS codes. To rebuild it:
+
+```powershell
+python scripts/build_stations.py
+```
+
+If the download fails, save this file and pass it in with `--input`:
+`https://naptan.api.dft.gov.uk/v1/access-nodes?atcoAreaCodes=910&dataFormat=xml`
+
+The station data contains public sector information licensed under the Open Government Licence v3.0.
+
+---
+
+## Tests
+
+```powershell
+.\build.ps1 test
+```
+
+The JVM unit tests cover:
+- `nearest()` and `search()`, including against the real CSV
+- Darwin JSON parsing, using saved real responses
+- the HTTP source: URLs, keys, and isolating per-station failures
+- the 30 s cache
+- `BoardBuilder` merge, dedupe, toggle and truncation
+- settings
+- the car text formatting
+
+## Out of scope (for now)
+
+Backend/proxy, Play Store release, arrivals boards, journey planning, notifications.

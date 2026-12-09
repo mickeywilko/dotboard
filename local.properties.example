@@ -1,0 +1,16 @@
+## Copy to local.properties (git-ignored) and fill in. Never commit real keys.
+## Keys and URLs are on each Rail Data Marketplace product's "API access" tab.
+
+## Android SDK location (Android Studio usually writes this for you)
+sdk.dir=D\:\Android\Sdk
+
+## Live Departure Board subscription
+rdm.departures.url=https://api1.raildata.org.uk/1010-live-departure-board-dep1_2/LDBWS/api/20220120
+rdm.departures.key=
+
+## Service Details subscription
+rdm.service.url=https://api1.raildata.org.uk/1010-service-details1_2/LDBWS/api/20220120
+rdm.service.key=
+
+## Optional: API key header name (default x-apikey; used by scripts/test_api.py)
+# rdm.header=x-apikey
