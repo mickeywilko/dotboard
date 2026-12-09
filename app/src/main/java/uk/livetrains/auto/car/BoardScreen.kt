@@ -39,12 +39,6 @@ import uk.livetrains.auto.domain.DepartureFormatter
 import uk.livetrains.auto.domain.DisplayBoard
 import uk.livetrains.auto.domain.LatLon
 
-private sealed interface BoardState {
-    data object Loading : BoardState
-    data class Content(val rows: List<DisplayBoard>, val locationOff: Boolean) : BoardState
-    data class Message(val text: String) : BoardState
-}
-
 /**
  * Main car screen: one row per station (favourites first, then nearest).
  *
@@ -58,6 +52,7 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
     private var state: BoardState = BoardState.Loading
     private var showFavourites = true
     private val manualRefresh = MutableStateFlow(0)
+    private val locationTimedOut = MutableStateFlow(false)
 
     init {
         lifecycleScope.launch {
@@ -73,17 +68,26 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
                         flowOf(null)
                     }
 
-                combine(app.settings.settings, locations, ticker(AUTO_REFRESH_MILLIS), manualRefresh) { s, loc, _, _ -> s to loc }
-                    .collectLatest { (settings, location) -> load(settings, location, permitted) }
+                // If no fix arrives in time, say so rather than showing "loading" forever.
+                locationTimedOut.value = false
+                launch {
+                    delay(LOCATION_TIMEOUT_MILLIS)
+                    locationTimedOut.value = true
+                }
+
+                combine(
+                    app.settings.settings, locations, ticker(AUTO_REFRESH_MILLIS), manualRefresh, locationTimedOut,
+                ) { s, loc, _, _, timedOut -> Triple(s, loc, timedOut) }
+                    .collectLatest { (settings, location, timedOut) -> load(settings, location, permitted, timedOut) }
             }
         }
     }
 
-    private suspend fun load(settings: Settings, location: LatLon?, permitted: Boolean) {
+    private suspend fun load(settings: Settings, location: LatLon?, permitted: Boolean, locationTimedOut: Boolean) {
         showFavourites = settings.showFavourites
         val favouritesShown = settings.showFavourites && settings.favourites.isNotEmpty()
-        if (permitted && location == null && !favouritesShown) {
-            update(BoardState.Loading) // waiting for the first fix
+        BoardState.beforeBuild(permitted, location != null, favouritesShown, locationTimedOut)?.let {
+            update(it)
             return
         }
         val rows = try {
@@ -93,18 +97,7 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
         } catch (e: Exception) {
             emptyList()
         }
-        update(
-            when {
-                rows.isEmpty() && !permitted -> BoardState.Message(
-                    "Location is off. Open UK Live Trains on your phone and allow location, " +
-                        "or add favourite stations there.",
-                )
-                rows.isEmpty() -> BoardState.Message("No stations found.")
-                rows.none { it.isAvailable } && !isOnline() -> BoardState.Message("No network connection. Departures will update when you're back online.")
-                rows.none { it.isAvailable } -> BoardState.Message("Departures are unavailable right now. Try Refresh.")
-                else -> BoardState.Content(rows, locationOff = !permitted)
-            },
-        )
+        update(BoardState.afterBuild(rows, permitted, hasLocation = location != null, online = isOnline()))
     }
 
     private fun update(newState: BoardState) {
@@ -122,7 +115,7 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
             is BoardState.Message -> builder.setTitle("Trains")
                 .setSingleList(ItemList.Builder().setNoItemsMessage(s.text).build())
             is BoardState.Content -> {
-                builder.setTitle(if (s.locationOff) "Favourites (location off)" else "Nearby trains")
+                builder.setTitle(s.title)
                 val list = ItemList.Builder()
                 s.rows.forEach { list.addItem(stationRow(it)) }
                 builder.setSingleList(list.build())
@@ -205,6 +198,7 @@ class BoardScreen(carContext: CarContext) : Screen(carContext) {
 
     private companion object {
         const val AUTO_REFRESH_MILLIS = 60_000L
+        const val LOCATION_TIMEOUT_MILLIS = 15_000L
         const val DEFAULT_ROW_LIMIT = 6
     }
 }
