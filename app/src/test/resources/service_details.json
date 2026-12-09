@@ -1,0 +1,60 @@
+{
+  "subsequentCallingPoints": [
+    {
+      "callingPoint": [
+        {
+          "locationName": "Haywards Heath",
+          "crs": "HHE",
+          "st": "14:55",
+          "et": "On time",
+          "isCancelled": false,
+          "length": 8,
+          "detachFront": false,
+          "affectedByDiversion": false,
+          "rerouteDelay": 0
+        },
+        {
+          "locationName": "Gatwick Airport",
+          "crs": "GTW",
+          "st": "15:09",
+          "et": "On time",
+          "isCancelled": false,
+          "length": 8,
+          "detachFront": false,
+          "affectedByDiversion": false,
+          "rerouteDelay": 0
+        },
+        {
+          "locationName": "London Victoria",
+          "crs": "VIC",
+          "st": "15:41",
+          "et": "On time",
+          "isCancelled": false,
+          "length": 8,
+          "detachFront": false,
+          "affectedByDiversion": false,
+          "rerouteDelay": 0
+        }
+      ],
+      "serviceType": "train",
+      "serviceChangeRequired": false,
+      "assocIsCancelled": false
+    }
+  ],
+  "generatedAt": "2026-12-09T14:40:29.3528614+00:00",
+  "serviceType": "train",
+  "locationName": "Brighton",
+  "crs": "BTN",
+  "operator": "Gatwick Express",
+  "operatorCode": "GX",
+  "isCancelled": false,
+  "length": 8,
+  "detachFront": false,
+  "isReverseFormation": false,
+  "platform": "6",
+  "std": "14:39",
+  "atd": "On time",
+  "Xmlns": {
+    "Count": 8
+  }
+}
